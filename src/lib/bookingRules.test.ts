@@ -9,6 +9,7 @@ import {
   mothersDay,
   type BookingRequest,
 } from "./bookingRules";
+import { purpleOliveBusinessProfile, type BookingPolicy } from "./businessProfile";
 
 function makeRequest(startsAt: string, partySize = 2): BookingRequest {
   return {
@@ -112,5 +113,19 @@ describe("special event helpers", () => {
 
   it("does not flag ordinary dates as special events", () => {
     expect(isSpecialEventDate({ year: 2026, month: 6, day: 8, weekday: 1 })).toBe(false);
+  });
+
+  it("can disable restaurant-specific seasonal approval rules", () => {
+    const policy: BookingPolicy = {
+      ...purpleOliveBusinessProfile.bookingPolicy,
+      specialEventRules: {
+        fixedApprovalDates: [],
+        requireApprovalOnFridaysInDecember: false,
+        requireApprovalOnUkMothersDay: false,
+        requireApprovalOnUkFathersDay: false,
+      },
+    };
+
+    expect(isSpecialEventDate({ year: 2026, month: 12, day: 4, weekday: 5 }, policy)).toBe(false);
   });
 });

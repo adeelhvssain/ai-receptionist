@@ -1,7 +1,9 @@
-export const LIVERPOOL_TIME_ZONE = "Europe/London";
-export const STANDARD_TABLE_DURATION_MINUTES = 90;
-export const LARGE_PARTY_THRESHOLD = 8;
-export const APPROXIMATE_RESTAURANT_CAPACITY = 100;
+import {
+  purpleOliveBusinessProfile,
+  type BookingPolicy,
+  type MonthDay,
+  type Weekday,
+} from "@/lib/businessProfile";
 
 export const bookingDecisions = {
   autoConfirm: "auto_confirm",
@@ -30,47 +32,34 @@ export type BookingEvaluation = {
   reasons: ApprovalReason[];
 };
 
-type OpeningWindow = {
-  opensAtMinutes: number;
-  closesAtMinutes: number;
-};
-
-const openingHoursByWeekday: Record<number, OpeningWindow> = {
-  0: { opensAtMinutes: toMinutes(16, 30), closesAtMinutes: toMinutes(22, 0) },
-  1: { opensAtMinutes: toMinutes(17, 30), closesAtMinutes: toMinutes(22, 30) },
-  2: { opensAtMinutes: toMinutes(17, 30), closesAtMinutes: toMinutes(22, 30) },
-  3: { opensAtMinutes: toMinutes(17, 30), closesAtMinutes: toMinutes(22, 30) },
-  4: { opensAtMinutes: toMinutes(17, 30), closesAtMinutes: toMinutes(22, 30) },
-  5: { opensAtMinutes: toMinutes(17, 30), closesAtMinutes: toMinutes(22, 30) },
-  6: { opensAtMinutes: toMinutes(17, 30), closesAtMinutes: toMinutes(22, 30) },
-};
-
-export function evaluateBookingRequest(request: BookingRequest): BookingEvaluation {
+export function evaluateBookingRequest(
+  request: BookingRequest,
+  policy: BookingPolicy = purpleOliveBusinessProfile.bookingPolicy,
+): BookingEvaluation {
   validateBookingRequest(request);
 
-  const localParts = getLiverpoolDateParts(request.startsAt);
-  const openingWindow = openingHoursByWeekday[localParts.weekday];
+  const localParts = getDatePartsForTimeZone(request.startsAt, policy.timeZone);
+  const openingWindow = policy.openingHours[localParts.weekday];
 
   if (!openingWindow) {
     throw new Error(`No opening hours configured for weekday ${localParts.weekday}`);
   }
 
   const requestedMinutes = toMinutes(localParts.hour, localParts.minute);
+  const opensAtMinutes = parseTimeToMinutes(openingWindow.opensAt);
+  const closesAtMinutes = parseTimeToMinutes(openingWindow.closesAt);
 
-  if (
-    requestedMinutes < openingWindow.opensAtMinutes ||
-    requestedMinutes > openingWindow.closesAtMinutes
-  ) {
+  if (requestedMinutes < opensAtMinutes || requestedMinutes > closesAtMinutes) {
     return { decision: bookingDecisions.rejectOutsideHours, reasons: [] };
   }
 
   const reasons: ApprovalReason[] = [];
 
-  if (request.partySize > LARGE_PARTY_THRESHOLD) {
+  if (request.partySize > policy.largePartyThreshold) {
     reasons.push(approvalReasons.largeParty);
   }
 
-  if (isSpecialEventDate(localParts)) {
+  if (isSpecialEventDate(localParts, policy)) {
     reasons.push(approvalReasons.specialEventDate);
   }
 
@@ -83,12 +72,16 @@ export function evaluateBookingRequest(request: BookingRequest): BookingEvaluati
 
 export function isSpecialEventDate(
   requestedDate: Pick<LiverpoolDateParts, "year" | "month" | "day" | "weekday">,
+  policy: BookingPolicy = purpleOliveBusinessProfile.bookingPolicy,
 ): boolean {
   return (
-    isFixedSpecialEventDate(requestedDate) ||
-    isFridayInDecember(requestedDate) ||
-    sameCalendarDate(requestedDate, mothersDay(requestedDate.year)) ||
-    sameCalendarDate(requestedDate, fathersDay(requestedDate.year))
+    isFixedSpecialEventDate(requestedDate, policy.specialEventRules.fixedApprovalDates) ||
+    (policy.specialEventRules.requireApprovalOnFridaysInDecember &&
+      isFridayInDecember(requestedDate)) ||
+    (policy.specialEventRules.requireApprovalOnUkMothersDay &&
+      sameCalendarDate(requestedDate, mothersDay(requestedDate.year))) ||
+    (policy.specialEventRules.requireApprovalOnUkFathersDay &&
+      sameCalendarDate(requestedDate, fathersDay(requestedDate.year)))
   );
 }
 
@@ -111,7 +104,7 @@ type CalendarDate = {
 };
 
 type LiverpoolDateParts = CalendarDate & {
-  weekday: number;
+  weekday: Weekday;
   hour: number;
   minute: number;
 };
@@ -130,9 +123,9 @@ function validateBookingRequest(request: BookingRequest): void {
   }
 }
 
-function getLiverpoolDateParts(date: Date): LiverpoolDateParts {
+function getDatePartsForTimeZone(date: Date, timeZone: string): LiverpoolDateParts {
   const parts = new Intl.DateTimeFormat("en-GB", {
-    timeZone: LIVERPOOL_TIME_ZONE,
+    timeZone,
     year: "numeric",
     month: "2-digit",
     day: "2-digit",
@@ -159,8 +152,8 @@ function getLiverpoolDateParts(date: Date): LiverpoolDateParts {
   };
 }
 
-function weekdayIndex(weekday: string | undefined): number | undefined {
-  const weekdays: Record<string, number> = {
+function weekdayIndex(weekday: string | undefined): Weekday | undefined {
+  const weekdays: Record<string, Weekday> = {
     Sun: 0,
     Mon: 1,
     Tue: 2,
@@ -181,8 +174,11 @@ function parseRequiredNumber(value: string | undefined, fieldName: string): numb
   return Number.parseInt(value, 10);
 }
 
-function isFixedSpecialEventDate(requestedDate: Pick<CalendarDate, "month" | "day">): boolean {
-  const fixedMonthDays = new Set(["1-1", "2-14", "12-25", "12-26", "12-31"]);
+function isFixedSpecialEventDate(
+  requestedDate: Pick<CalendarDate, "month" | "day">,
+  fixedApprovalDates: MonthDay[],
+): boolean {
+  const fixedMonthDays = new Set(fixedApprovalDates.map((date) => `${date.month}-${date.day}`));
   return fixedMonthDays.has(`${requestedDate.month}-${requestedDate.day}`);
 }
 
@@ -196,6 +192,16 @@ function sameCalendarDate(left: CalendarDate, right: CalendarDate): boolean {
 
 function toMinutes(hour: number, minute: number): number {
   return hour * 60 + minute;
+}
+
+function parseTimeToMinutes(time: string): number {
+  const [hour, minute] = time.split(":").map((value) => Number.parseInt(value, 10));
+
+  if (hour === undefined || minute === undefined || Number.isNaN(hour) || Number.isNaN(minute)) {
+    throw new Error(`Invalid time ${time}`);
+  }
+
+  return toMinutes(hour, minute);
 }
 
 function westernEasterSunday(year: number): CalendarDate {

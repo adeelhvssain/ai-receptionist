@@ -16,6 +16,8 @@ Customer phone call
 
 The app owns booking state and business logic. ElevenLabs should not be the source of truth; it should call app APIs to check availability, create bookings, update bookings, and trigger handoff flows.
 
+The app should also stay business-configurable. Purple Olive is the first tenant, but restaurant details, FAQs, opening hours, approval thresholds, and special-event rules should live behind a `BusinessProfile` so the same product can be reused for another business with configuration changes instead of code rewrites.
+
 ## Main Components
 
 ### Voice Layer
@@ -37,6 +39,7 @@ Responsible for:
 
 Suggested endpoints:
 
+- `POST /api/bookings/evaluate`
 - `POST /api/voice/check-booking`
 - `POST /api/voice/create-booking`
 - `POST /api/voice/amend-booking`
