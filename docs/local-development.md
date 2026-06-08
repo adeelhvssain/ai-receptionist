@@ -11,6 +11,16 @@ cp .env.example .env.local
 
 Prisma reads `.env` when running CLI commands. Next.js reads `.env.local` when running the app.
 
+Set local admin credentials before opening the dashboard:
+
+```env
+ADMIN_USERNAME=admin
+ADMIN_PASSWORD=change_me
+ADMIN_AUTH_SECRET=replace_with_a_long_random_secret
+```
+
+Use a unique strong password and a long random secret outside local development.
+
 ## PostgreSQL
 
 For macOS with Homebrew:
@@ -56,4 +66,4 @@ Open:
 http://localhost:3000/admin/bookings
 ```
 
-The admin page will show no bookings until records are created through `POST /api/bookings`.
+Sign in with the configured admin credentials. The admin page will show no bookings until records are created through `POST /api/bookings`.

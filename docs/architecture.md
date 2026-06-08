@@ -59,6 +59,7 @@ Suggested endpoints:
 
 Responsible for:
 
+- Protecting admin pages and admin API routes behind signed-session authentication.
 - Viewing bookings by date.
 - Filtering confirmed, pending, cancelled, and declined bookings.
 - Approving or declining pending bookings.
