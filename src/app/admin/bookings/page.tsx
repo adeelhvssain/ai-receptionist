@@ -1,6 +1,7 @@
 import { listBookingsPayload } from "@/server/bookings/listBookings";
 
 import { BookingActions } from "./BookingActions";
+import { CreateBookingForm } from "./CreateBookingForm";
 
 export const dynamic = "force-dynamic";
 
@@ -21,7 +22,8 @@ export default async function AdminBookingsPage({ searchParams }: AdminBookingsP
       <section>
         <p>{response.business.name}</p>
         <h1>Bookings for {response.date}</h1>
-        <form>
+        <CreateBookingForm defaultDate={response.date} />
+        <form className="date-filter-form">
           <label htmlFor="date">Choose date</label>
           <input id="date" name="date" type="date" defaultValue={response.date} />
           <button type="submit">View bookings</button>

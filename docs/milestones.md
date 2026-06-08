@@ -17,6 +17,7 @@
 - Add approve and decline actions for pending bookings.
 - Add approve, decline, edit, and cancel actions.
 - Add dashboard approve/decline controls.
+- Add dashboard booking creation form.
 - Add simple authentication.
 
 ## Phase 3: Twilio SMS

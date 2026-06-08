@@ -52,6 +52,27 @@ form {
   margin: 2rem 0;
 }
 
+.create-booking-form {
+  align-items: end;
+  background: #ffffff;
+  border: 1px solid #eadfee;
+  border-radius: 1.5rem;
+  box-shadow: 0 1rem 3rem rgb(39 31 47 / 8%);
+  display: grid;
+  gap: 1rem;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  padding: 1.25rem;
+}
+
+.create-booking-form h2 {
+  grid-column: 1 / -1;
+  margin: 0;
+}
+
+.date-filter-form {
+  justify-content: flex-end;
+}
+
 label {
   display: grid;
   font-weight: 700;
@@ -116,7 +137,8 @@ th {
 }
 
 .error,
-.muted {
+.muted,
+.success {
   font-size: 0.9rem;
   margin: 0;
 }
@@ -128,4 +150,9 @@ th {
 
 .muted {
   color: #81758a;
+}
+
+.success {
+  color: #187a45;
+  flex-basis: 100%;
 }
