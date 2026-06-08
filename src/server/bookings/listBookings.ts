@@ -69,7 +69,7 @@ export async function listBookingsPayload(
   };
 }
 
-function toAdminBookingSummary(booking: ListedBooking): AdminBookingSummary {
+export function toAdminBookingSummary(booking: ListedBooking): AdminBookingSummary {
   return {
     id: booking.id,
     startsAt: booking.startsAt.toISOString(),

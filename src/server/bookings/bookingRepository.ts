@@ -42,8 +42,34 @@ export type ListedBooking = PersistedBooking & {
 
 export type BookingRepository = {
   create(input: PersistBookingInput): Promise<PersistedBooking>;
+  getById(input: { businessId: string; bookingId: string }): Promise<ListedBooking | null>;
   listByBusinessDate(input: { businessId: string; businessDate: string }): Promise<ListedBooking[]>;
+  updateStatus(input: {
+    businessId: string;
+    bookingId: string;
+    status: BookingStatus;
+  }): Promise<ListedBooking>;
 };
+
+const listedBookingSelect = {
+  id: true,
+  customerId: true,
+  businessId: true,
+  startsAt: true,
+  businessDate: true,
+  partySize: true,
+  status: true,
+  approvalReasons: true,
+  notes: true,
+  createdAt: true,
+  customer: {
+    select: {
+      id: true,
+      name: true,
+      phoneNumber: true,
+    },
+  },
+} as const;
 
 export const prismaBookingRepository: BookingRepository = {
   async create(input) {
@@ -109,6 +135,16 @@ export const prismaBookingRepository: BookingRepository = {
     });
   },
 
+  async getById(input) {
+    return prisma.booking.findFirst({
+      where: {
+        id: input.bookingId,
+        businessId: input.businessId,
+      },
+      select: listedBookingSelect,
+    });
+  },
+
   async listByBusinessDate(input) {
     return prisma.booking.findMany({
       where: {
@@ -123,25 +159,20 @@ export const prismaBookingRepository: BookingRepository = {
           createdAt: "asc",
         },
       ],
-      select: {
-        id: true,
-        customerId: true,
-        businessId: true,
-        startsAt: true,
-        businessDate: true,
-        partySize: true,
-        status: true,
-        approvalReasons: true,
-        notes: true,
-        createdAt: true,
-        customer: {
-          select: {
-            id: true,
-            name: true,
-            phoneNumber: true,
-          },
-        },
+      select: listedBookingSelect,
+    });
+  },
+
+  async updateStatus(input) {
+    return prisma.booking.update({
+      where: {
+        id: input.bookingId,
+        businessId: input.businessId,
       },
+      data: {
+        status: input.status,
+      },
+      select: listedBookingSelect,
     });
   },
 };
