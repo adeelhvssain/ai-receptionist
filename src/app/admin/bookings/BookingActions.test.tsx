@@ -17,11 +17,12 @@ afterEach(() => {
 });
 
 describe("BookingActions", () => {
-  it("renders no action for bookings that are not pending approval", () => {
-    render(<BookingActions bookingId="booking_123" status="confirmed" />);
+  it("renders no action for bookings that are already closed", () => {
+    render(<BookingActions bookingId="booking_123" status="cancelled" />);
 
     expect(screen.getByText("No action")).toBeTruthy();
     expect(screen.queryByRole("button", { name: "Approve" })).toBeNull();
+    expect(screen.queryByRole("button", { name: "Cancel" })).toBeNull();
   });
 
   it("approves a pending booking and refreshes the page", async () => {
@@ -48,6 +49,21 @@ describe("BookingActions", () => {
 
     await waitFor(() => {
       expect(fetchMock).toHaveBeenCalledWith("/api/admin/bookings/booking_123/decline", {
+        method: "POST",
+      });
+      expect(refresh).toHaveBeenCalledOnce();
+    });
+  });
+
+  it("cancels a confirmed booking and refreshes the page", async () => {
+    const fetchMock = vi.fn().mockResolvedValue(new Response(null, { status: 200 }));
+    vi.stubGlobal("fetch", fetchMock);
+
+    render(<BookingActions bookingId="booking_123" status="confirmed" />);
+    fireEvent.click(screen.getByRole("button", { name: "Cancel" }));
+
+    await waitFor(() => {
+      expect(fetchMock).toHaveBeenCalledWith("/api/admin/bookings/booking_123/cancel", {
         method: "POST",
       });
       expect(refresh).toHaveBeenCalledOnce();

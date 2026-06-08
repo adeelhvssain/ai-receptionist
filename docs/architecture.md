@@ -44,6 +44,7 @@ Suggested endpoints:
 - `GET /api/admin/bookings?date=YYYY-MM-DD`
 - `POST /api/admin/bookings/:id/approve`
 - `POST /api/admin/bookings/:id/decline`
+- `POST /api/admin/bookings/:id/cancel`
 - `POST /api/voice/check-booking`
 - `POST /api/voice/create-booking`
 - `POST /api/voice/amend-booking`
@@ -52,6 +53,7 @@ Suggested endpoints:
 - `POST /api/twilio/status-callback`
 - `POST /api/admin/bookings/:id/approve`
 - `POST /api/admin/bookings/:id/decline`
+- `POST /api/admin/bookings/:id/cancel`
 
 ### Admin Dashboard
 
@@ -60,6 +62,7 @@ Responsible for:
 - Viewing bookings by date.
 - Filtering confirmed, pending, cancelled, and declined bookings.
 - Approving or declining pending bookings.
+- Cancelling active bookings.
 - Editing booking details.
 - Seeing call notes and escalation reasons.
 
