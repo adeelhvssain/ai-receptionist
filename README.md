@@ -38,6 +38,7 @@ Replace the current paper-and-personal-phone booking flow with a reliable softwa
 - `docs/business-rules.md` - restaurant-specific booking and FAQ rules.
 - `docs/architecture.md` - proposed system architecture and integrations.
 - `docs/milestones.md` - staged implementation plan from MVP to production SaaS.
+- `docs/local-development.md` - local Postgres, Prisma migrations, and app setup.
 - `docs/development-workflow.md` - branching, CI, testing, and release practices.
 - `CONTRIBUTING.md` - local setup and pull request expectations.
 

@@ -29,6 +29,8 @@ Tests should be added in the same change as the behaviour they protect. Booking 
 npm install
 ```
 
+For database-backed routes and the admin dashboard, follow `docs/local-development.md`.
+
 Run checks locally:
 
 ```bash
