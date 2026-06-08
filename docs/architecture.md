@@ -1,0 +1,98 @@
+# Architecture
+
+## Recommended MVP Architecture
+
+```text
+Customer phone call
+  -> Twilio phone number
+  -> ElevenLabs voice agent
+  -> App API tools/webhooks
+  -> PostgreSQL database
+  -> Twilio SMS confirmation
+  -> Admin dashboard
+```
+
+## Core Principle
+
+The app owns booking state and business logic. ElevenLabs should not be the source of truth; it should call app APIs to check availability, create bookings, update bookings, and trigger handoff flows.
+
+## Main Components
+
+### Voice Layer
+
+- ElevenLabs Conversational AI handles speech, intent, and conversation.
+- Twilio provides the restaurant phone number, incoming call routing, caller metadata, and SMS.
+- Caller ID metadata can provide the inbound phone number, but the AI should confirm the preferred contact number for bookings.
+
+### Backend API
+
+Responsible for:
+
+- Validating booking requests.
+- Creating confirmed or pending bookings.
+- Searching bookings for amendment/cancellation.
+- Applying special-date and large-party rules.
+- Sending SMS confirmations.
+- Recording call events and handoff reasons.
+
+Suggested endpoints:
+
+- `POST /api/voice/check-booking`
+- `POST /api/voice/create-booking`
+- `POST /api/voice/amend-booking`
+- `POST /api/voice/cancel-booking`
+- `POST /api/voice/escalate`
+- `POST /api/twilio/status-callback`
+- `POST /api/admin/bookings/:id/approve`
+- `POST /api/admin/bookings/:id/decline`
+
+### Admin Dashboard
+
+Responsible for:
+
+- Viewing bookings by date.
+- Filtering confirmed, pending, cancelled, and declined bookings.
+- Approving or declining pending bookings.
+- Editing booking details.
+- Seeing call notes and escalation reasons.
+
+### Database
+
+Initial entities:
+
+- `Booking`
+- `Customer`
+- `CallLog`
+- `SmsMessage`
+- `ApprovalRequest`
+- `RestaurantRule`
+
+## Booking Statuses
+
+- `pending_approval`
+- `confirmed`
+- `cancelled`
+- `declined`
+- `needs_follow_up`
+
+## SMS Messages
+
+Examples:
+
+- Confirmed: "Your table at Purple Olive Liverpool is confirmed for {date} at {time} for {partySize}. Reply or call us if you need to change anything."
+- Pending: "Thanks for your booking request at Purple Olive Liverpool for {date} at {time}. We’ll confirm shortly."
+- Cancelled: "Your Purple Olive Liverpool booking for {date} at {time} has been cancelled."
+
+## Deployment Notes
+
+- Twilio and ElevenLabs webhooks must use HTTPS.
+- Twilio webhook requests should be verified before being trusted.
+- Secrets must be stored as environment variables.
+- Call recordings/transcripts should be treated as sensitive personal data.
+- Admin dashboard must require authentication before launch.
+
+## Important Integration Notes
+
+- ElevenLabs currently supports connecting Twilio phone numbers for inbound and outbound calls.
+- Twilio incoming voice webhooks include call metadata and can route calls to an application.
+- ElevenLabs/Twilio call metadata can include caller ID-style information, but the booking flow should still confirm the best contact number before sending SMS.

@@ -1,0 +1,49 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+enum BookingStatus {
+  pending_approval
+  confirmed
+  cancelled
+  declined
+  needs_follow_up
+}
+
+enum ApprovalReason {
+  large_party
+  special_event_date
+  unclear_request
+}
+
+model Customer {
+  id          String    @id @default(cuid())
+  name        String
+  phoneNumber String
+  bookings    Booking[]
+  createdAt   DateTime  @default(now())
+  updatedAt   DateTime  @updatedAt
+
+  @@index([phoneNumber])
+}
+
+model Booking {
+  id              String            @id @default(cuid())
+  customerId      String
+  customer        Customer          @relation(fields: [customerId], references: [id])
+  startsAt        DateTime
+  partySize       Int
+  status          BookingStatus     @default(pending_approval)
+  approvalReasons ApprovalReason[]
+  notes           String?
+  createdAt       DateTime          @default(now())
+  updatedAt       DateTime          @updatedAt
+
+  @@index([startsAt])
+  @@index([status])
+}

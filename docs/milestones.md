@@ -1,0 +1,53 @@
+# Milestones
+
+## Phase 1: Booking Core
+
+- Create database schema for customers, bookings, approvals, call logs, and SMS logs.
+- Implement booking validation rules.
+- Implement create, amend, cancel, approve, and decline logic.
+- Add automated tests for opening hours, large parties, and special-event dates.
+
+## Phase 2: Admin Dashboard
+
+- Add booking calendar/list view.
+- Add pending approval queue.
+- Add approve, decline, edit, and cancel actions.
+- Add simple authentication.
+
+## Phase 3: Twilio SMS
+
+- Add Twilio client.
+- Send SMS confirmation for confirmed bookings.
+- Send pending, approved, declined, amended, and cancelled SMS updates.
+- Store outbound SMS logs.
+
+## Phase 4: ElevenLabs Voice Agent
+
+- Configure ElevenLabs agent prompts and tools.
+- Connect tools to backend API endpoints.
+- Test standard booking, approval booking, FAQ, cancellation, amendment, and escalation flows.
+
+## Phase 5: Twilio Phone Routing
+
+- Purchase, port, or forward the restaurant number into Twilio.
+- Connect Twilio number to ElevenLabs.
+- Configure handoff to owner.
+- Add call status callbacks and logs.
+
+## Phase 6: Production Hardening
+
+- Add observability and alerting.
+- Add admin audit logs.
+- Add rate limiting and webhook verification.
+- Add capacity-aware booking windows.
+- Add backup/export for daily bookings.
+- Add GDPR/privacy policy handling for call logs and customer data.
+
+## Suggested Build Order
+
+1. Build booking rules without voice.
+2. Build dashboard around those rules.
+3. Add SMS confirmations.
+4. Add ElevenLabs tool calls.
+5. Add Twilio phone routing.
+6. Pilot during quieter hours before going fully live.
