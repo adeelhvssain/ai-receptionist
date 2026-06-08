@@ -44,6 +44,9 @@ function createFakeRepository(bookings: ListedBooking[]): {
         listInputs.push(input);
         return bookings;
       },
+      async updateDetails() {
+        throw new Error("updateDetails is not used in list tests");
+      },
       async updateStatus() {
         throw new Error("updateStatus is not used in list tests");
       },

@@ -45,6 +45,9 @@ function createFakeRepository(booking: ListedBooking | null): {
       async listByBusinessDate() {
         throw new Error("listByBusinessDate is not used in cancellation tests");
       },
+      async updateDetails() {
+        throw new Error("updateDetails is not used in cancellation tests");
+      },
       async updateStatus(input) {
         updates.push(input);
 

@@ -42,6 +42,9 @@ function createFakeRepository(): {
       async listByBusinessDate() {
         throw new Error("listByBusinessDate is not used in create tests");
       },
+      async updateDetails() {
+        throw new Error("updateDetails is not used in create tests");
+      },
       async updateStatus() {
         throw new Error("updateStatus is not used in create tests");
       },

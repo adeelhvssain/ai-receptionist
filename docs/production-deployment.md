@@ -77,7 +77,7 @@ After deployment:
 
 - Check `/api/health`.
 - Check `/admin/bookings`.
-- Create, approve, decline, and cancel test bookings.
+- Create, edit, approve, decline, and cancel test bookings.
 - Confirm no real customer SMS/calls are triggered until Twilio and ElevenLabs are intentionally enabled.
 
 ## Operational Notes

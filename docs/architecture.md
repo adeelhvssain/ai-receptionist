@@ -43,6 +43,7 @@ Suggested endpoints:
 - `POST /api/bookings`
 - `GET /api/health`
 - `GET /api/admin/bookings?date=YYYY-MM-DD`
+- `PATCH /api/admin/bookings/:id`
 - `POST /api/admin/bookings/:id/approve`
 - `POST /api/admin/bookings/:id/decline`
 - `POST /api/admin/bookings/:id/cancel`
@@ -55,6 +56,7 @@ Suggested endpoints:
 - `POST /api/admin/bookings/:id/approve`
 - `POST /api/admin/bookings/:id/decline`
 - `POST /api/admin/bookings/:id/cancel`
+- `PATCH /api/admin/bookings/:id`
 
 ### Admin Dashboard
 

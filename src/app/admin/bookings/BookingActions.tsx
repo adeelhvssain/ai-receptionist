@@ -4,19 +4,33 @@ import type { BookingStatus } from "@prisma/client";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
 
+import { EditBookingForm } from "./EditBookingForm";
+
 type BookingActionsProps = {
   bookingId: string;
   status: BookingStatus;
+  startsAt: string;
+  partySize: number;
+  notes: string | null;
+  timeZone: string;
 };
 
 type BookingAction = "approve" | "decline" | "cancel";
 
 type ActionState = "idle" | "approving" | "declining" | "cancelling";
 
-export function BookingActions({ bookingId, status }: BookingActionsProps) {
+export function BookingActions({
+  bookingId,
+  status,
+  startsAt,
+  partySize,
+  notes,
+  timeZone,
+}: BookingActionsProps) {
   const router = useRouter();
   const [actionState, setActionState] = useState<ActionState>("idle");
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
+  const [isEditing, setIsEditing] = useState(false);
 
   if (!isActionableStatus(status)) {
     return <span className="muted">No action</span>;
@@ -44,6 +58,24 @@ export function BookingActions({ bookingId, status }: BookingActionsProps) {
 
   return (
     <div className="booking-actions">
+      {isEditing ? (
+        <EditBookingForm
+          bookingId={bookingId}
+          startsAt={startsAt}
+          partySize={partySize}
+          notes={notes}
+          timeZone={timeZone}
+          onCancel={() => setIsEditing(false)}
+        />
+      ) : null}
+      <button
+        type="button"
+        className="secondary"
+        onClick={() => setIsEditing((currentValue) => !currentValue)}
+        disabled={actionState !== "idle"}
+      >
+        {isEditing ? "Hide edit" : "Edit"}
+      </button>
       {status === "pending_approval" ? (
         <>
           <button

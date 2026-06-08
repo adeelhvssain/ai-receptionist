@@ -19,6 +19,7 @@
 - Add dashboard approve/decline controls.
 - Add dashboard booking creation form.
 - Add dashboard cancellation controls.
+- Add dashboard edit controls.
 - Add simple authentication.
 
 ## Phase 3: Twilio SMS

@@ -18,7 +18,7 @@ afterEach(() => {
 
 describe("BookingActions", () => {
   it("renders no action for bookings that are already closed", () => {
-    render(<BookingActions bookingId="booking_123" status="cancelled" />);
+    renderActions({ status: "cancelled" });
 
     expect(screen.getByText("No action")).toBeTruthy();
     expect(screen.queryByRole("button", { name: "Approve" })).toBeNull();
@@ -29,7 +29,7 @@ describe("BookingActions", () => {
     const fetchMock = vi.fn().mockResolvedValue(new Response(null, { status: 200 }));
     vi.stubGlobal("fetch", fetchMock);
 
-    render(<BookingActions bookingId="booking_123" status="pending_approval" />);
+    renderActions({ status: "pending_approval" });
     fireEvent.click(screen.getByRole("button", { name: "Approve" }));
 
     await waitFor(() => {
@@ -44,7 +44,7 @@ describe("BookingActions", () => {
     const fetchMock = vi.fn().mockResolvedValue(new Response(null, { status: 200 }));
     vi.stubGlobal("fetch", fetchMock);
 
-    render(<BookingActions bookingId="booking_123" status="pending_approval" />);
+    renderActions({ status: "pending_approval" });
     fireEvent.click(screen.getByRole("button", { name: "Decline" }));
 
     await waitFor(() => {
@@ -59,7 +59,7 @@ describe("BookingActions", () => {
     const fetchMock = vi.fn().mockResolvedValue(new Response(null, { status: 200 }));
     vi.stubGlobal("fetch", fetchMock);
 
-    render(<BookingActions bookingId="booking_123" status="confirmed" />);
+    renderActions({ status: "confirmed" });
     fireEvent.click(screen.getByRole("button", { name: "Cancel" }));
 
     await waitFor(() => {
@@ -73,7 +73,7 @@ describe("BookingActions", () => {
   it("shows an error when an action fails", async () => {
     vi.stubGlobal("fetch", vi.fn().mockResolvedValue(new Response(null, { status: 409 })));
 
-    render(<BookingActions bookingId="booking_123" status="pending_approval" />);
+    renderActions({ status: "pending_approval" });
     fireEvent.click(screen.getByRole("button", { name: "Approve" }));
 
     await expect(
@@ -82,3 +82,17 @@ describe("BookingActions", () => {
     expect(refresh).not.toHaveBeenCalled();
   });
 });
+
+function renderActions(overrides: Partial<Parameters<typeof BookingActions>[0]> = {}) {
+  return render(
+    <BookingActions
+      bookingId="booking_123"
+      status="confirmed"
+      startsAt="2026-06-08T17:00:00.000Z"
+      partySize={4}
+      notes={null}
+      timeZone="Europe/London"
+      {...overrides}
+    />,
+  );
+}
