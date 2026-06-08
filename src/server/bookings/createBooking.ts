@@ -3,6 +3,7 @@ import { z } from "zod";
 
 import { approvalReasons, bookingDecisions, evaluateBookingRequest } from "@/lib/bookingRules";
 import type { BusinessProfile } from "@/lib/businessProfile";
+import { formatDateInTimeZone } from "@/lib/dateTime";
 import { getBusinessProfileFromEnv } from "@/server/businessProfile";
 import {
   prismaBookingRepository,
@@ -32,6 +33,7 @@ export type CreateBookingResponse = {
   booking: {
     id: string;
     startsAt: string;
+    businessDate: string;
     partySize: number;
     status: BookingStatus;
     decision: string;
@@ -90,6 +92,7 @@ export async function createBookingPayload(
     },
     booking: {
       startsAt,
+      businessDate: formatDateInTimeZone(startsAt, businessProfile.bookingPolicy.timeZone),
       partySize: parsedPayload.partySize,
       status,
       approvalReasons: evaluation.reasons.map(mapApprovalReason),
@@ -143,6 +146,7 @@ function toCreateBookingResponse(
     booking: {
       id: persistedBooking.id,
       startsAt: persistedBooking.startsAt.toISOString(),
+      businessDate: persistedBooking.businessDate,
       partySize: persistedBooking.partySize,
       status: persistedBooking.status,
       decision,
