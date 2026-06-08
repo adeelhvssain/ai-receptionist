@@ -1,0 +1,62 @@
+import { listBookingsPayload } from "@/server/bookings/listBookings";
+
+export const dynamic = "force-dynamic";
+
+type AdminBookingsPageProps = {
+  searchParams: Promise<{
+    date?: string;
+  }>;
+};
+
+export default async function AdminBookingsPage({ searchParams }: AdminBookingsPageProps) {
+  const params = await searchParams;
+  const response = await listBookingsPayload({
+    date: params.date,
+  });
+
+  return (
+    <main>
+      <section>
+        <p>{response.business.name}</p>
+        <h1>Bookings for {response.date}</h1>
+        <form>
+          <label htmlFor="date">Choose date</label>
+          <input id="date" name="date" type="date" defaultValue={response.date} />
+          <button type="submit">View bookings</button>
+        </form>
+        {response.bookings.length === 0 ? (
+          <p>No bookings found for this date.</p>
+        ) : (
+          <table>
+            <thead>
+              <tr>
+                <th scope="col">Time</th>
+                <th scope="col">Name</th>
+                <th scope="col">Phone</th>
+                <th scope="col">Party</th>
+                <th scope="col">Status</th>
+              </tr>
+            </thead>
+            <tbody>
+              {response.bookings.map((booking) => (
+                <tr key={booking.id}>
+                  <td>
+                    {new Intl.DateTimeFormat("en-GB", {
+                      timeZone: response.business.timeZone,
+                      hour: "2-digit",
+                      minute: "2-digit",
+                    }).format(new Date(booking.startsAt))}
+                  </td>
+                  <td>{booking.customer.name}</td>
+                  <td>{booking.customer.phoneNumber}</td>
+                  <td>{booking.partySize}</td>
+                  <td>{booking.status.replaceAll("_", " ")}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        )}
+      </section>
+    </main>
+  );
+}

@@ -28,12 +28,16 @@ function createFakeRepository(): {
           customerId: "customer_123",
           businessId: input.business.id,
           startsAt: input.booking.startsAt,
+          businessDate: input.booking.businessDate,
           partySize: input.booking.partySize,
           status: input.booking.status,
           approvalReasons: input.booking.approvalReasons,
           notes: input.booking.notes ?? null,
           createdAt: new Date("2026-06-08T12:00:00.000Z"),
         } satisfies PersistedBooking;
+      },
+      async listByBusinessDate() {
+        throw new Error("listByBusinessDate is not used in create tests");
       },
     },
   };
@@ -56,6 +60,7 @@ describe("createBookingPayload", () => {
 
     expect(createdInputs).toHaveLength(1);
     expect(createdInputs[0]?.booking.status).toBe("confirmed" satisfies BookingStatus);
+    expect(createdInputs[0]?.booking.businessDate).toBe("2026-06-08");
     expect(createdInputs[0]?.booking.approvalReasons).toEqual([]);
     expect(response).toMatchObject({
       business: {
@@ -68,6 +73,7 @@ describe("createBookingPayload", () => {
       },
       booking: {
         id: "booking_123",
+        businessDate: "2026-06-08",
         status: "confirmed",
         decision: bookingDecisions.autoConfirm,
         approvalReasons: [],

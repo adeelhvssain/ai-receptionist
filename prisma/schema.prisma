@@ -54,6 +54,7 @@ model Booking {
   customerId      String
   customer        Customer         @relation(fields: [customerId], references: [id])
   startsAt        DateTime
+  businessDate    String
   partySize       Int
   status          BookingStatus    @default(pending_approval)
   approvalReasons ApprovalReason[]
@@ -62,6 +63,7 @@ model Booking {
   updatedAt       DateTime         @updatedAt
 
   @@index([businessId])
+  @@index([businessId, businessDate])
   @@index([startsAt])
   @@index([status])
 }

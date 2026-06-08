@@ -11,6 +11,7 @@ export type PersistBookingInput = {
   };
   booking: {
     startsAt: Date;
+    businessDate: string;
     partySize: number;
     status: BookingStatus;
     approvalReasons: ApprovalReason[];
@@ -23,6 +24,7 @@ export type PersistedBooking = {
   customerId: string;
   businessId: string;
   startsAt: Date;
+  businessDate: string;
   partySize: number;
   status: BookingStatus;
   approvalReasons: ApprovalReason[];
@@ -30,8 +32,17 @@ export type PersistedBooking = {
   createdAt: Date;
 };
 
+export type ListedBooking = PersistedBooking & {
+  customer: {
+    id: string;
+    name: string;
+    phoneNumber: string;
+  };
+};
+
 export type BookingRepository = {
   create(input: PersistBookingInput): Promise<PersistedBooking>;
+  listByBusinessDate(input: { businessId: string; businessDate: string }): Promise<ListedBooking[]>;
 };
 
 export const prismaBookingRepository: BookingRepository = {
@@ -77,6 +88,7 @@ export const prismaBookingRepository: BookingRepository = {
         businessId: business.id,
         customerId: customer.id,
         startsAt: input.booking.startsAt,
+        businessDate: input.booking.businessDate,
         partySize: input.booking.partySize,
         status: input.booking.status,
         approvalReasons: input.booking.approvalReasons,
@@ -87,11 +99,48 @@ export const prismaBookingRepository: BookingRepository = {
         customerId: true,
         businessId: true,
         startsAt: true,
+        businessDate: true,
         partySize: true,
         status: true,
         approvalReasons: true,
         notes: true,
         createdAt: true,
+      },
+    });
+  },
+
+  async listByBusinessDate(input) {
+    return prisma.booking.findMany({
+      where: {
+        businessId: input.businessId,
+        businessDate: input.businessDate,
+      },
+      orderBy: [
+        {
+          startsAt: "asc",
+        },
+        {
+          createdAt: "asc",
+        },
+      ],
+      select: {
+        id: true,
+        customerId: true,
+        businessId: true,
+        startsAt: true,
+        businessDate: true,
+        partySize: true,
+        status: true,
+        approvalReasons: true,
+        notes: true,
+        createdAt: true,
+        customer: {
+          select: {
+            id: true,
+            name: true,
+            phoneNumber: true,
+          },
+        },
       },
     });
   },

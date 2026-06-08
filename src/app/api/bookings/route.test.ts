@@ -33,6 +33,7 @@ describe("POST /api/bookings", () => {
       booking: {
         id: "booking_123",
         startsAt: "2026-06-08T17:00:00.000Z",
+        businessDate: "2026-06-08",
         partySize: 2,
         status: "confirmed",
         decision: bookingDecisions.autoConfirm,
