@@ -16,9 +16,9 @@ describe("getBusinessProfileFromEnv", () => {
 
   it("can configure a different business through environment variables", () => {
     const profile = getBusinessProfileFromEnv({
-      BUSINESS_ID: "english-breakfast-cafe",
-      BUSINESS_NAME: "English Breakfast Cafe",
-      BUSINESS_ADDRESS: "1 High Street",
+      BUSINESS_ID: "alternate-business",
+      BUSINESS_NAME: "Alternate Business",
+      BUSINESS_ADDRESS: "1 Example Street",
       BUSINESS_TIME_ZONE: "Europe/London",
       BOOKING_LARGE_PARTY_THRESHOLD: "5",
       BOOKING_TABLE_DURATION_MINUTES: "60",
@@ -32,16 +32,16 @@ describe("getBusinessProfileFromEnv", () => {
       BOOKING_REQUIRE_UK_FATHERS_DAY: "false",
       BUSINESS_FAQS_JSON: JSON.stringify([
         {
-          question: "Do you serve veggie breakfasts?",
-          answer: "Yes, veggie breakfasts are available.",
+          question: "Do you offer appointments?",
+          answer: "Yes, appointments are available.",
         },
       ]),
     });
 
     expect(profile).toMatchObject({
-      id: "english-breakfast-cafe",
-      name: "English Breakfast Cafe",
-      address: "1 High Street",
+      id: "alternate-business",
+      name: "Alternate Business",
+      address: "1 Example Street",
       bookingPolicy: {
         largePartyThreshold: 5,
         tableDurationMinutes: 60,
@@ -58,8 +58,8 @@ describe("getBusinessProfileFromEnv", () => {
       },
       faqs: [
         {
-          question: "Do you serve veggie breakfasts?",
-          answer: "Yes, veggie breakfasts are available.",
+          question: "Do you offer appointments?",
+          answer: "Yes, appointments are available.",
         },
       ],
     });

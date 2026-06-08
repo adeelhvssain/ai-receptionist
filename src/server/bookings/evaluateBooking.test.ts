@@ -5,10 +5,10 @@ import { purpleOliveBusinessProfile, type BusinessProfile } from "@/lib/business
 
 import { evaluateBookingPayload } from "./evaluateBooking";
 
-const breakfastCafeProfile: BusinessProfile = {
+const alternateBusinessProfile: BusinessProfile = {
   ...purpleOliveBusinessProfile,
-  id: "english-breakfast-cafe",
-  name: "English Breakfast Cafe",
+  id: "alternate-business",
+  name: "Alternate Business",
   bookingPolicy: {
     ...purpleOliveBusinessProfile.bookingPolicy,
     openingHours: {
@@ -34,13 +34,13 @@ describe("evaluateBookingPayload", () => {
         partySize: 4,
         phoneNumber: "+447700900000",
       },
-      breakfastCafeProfile,
+      alternateBusinessProfile,
     );
 
     expect(response).toEqual({
       business: {
-        id: "english-breakfast-cafe",
-        name: "English Breakfast Cafe",
+        id: "alternate-business",
+        name: "Alternate Business",
         timeZone: "Europe/London",
       },
       booking: {
@@ -59,7 +59,7 @@ describe("evaluateBookingPayload", () => {
         partySize: 6,
         phoneNumber: "+447700900000",
       },
-      breakfastCafeProfile,
+      alternateBusinessProfile,
     );
 
     expect(response.booking.decision).toBe(bookingDecisions.requiresApproval);
@@ -75,7 +75,7 @@ describe("evaluateBookingPayload", () => {
           partySize: 2,
           phoneNumber: "+447700900000",
         },
-        breakfastCafeProfile,
+        alternateBusinessProfile,
       ),
     ).toThrow("startsAt");
   });
