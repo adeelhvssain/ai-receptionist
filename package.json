@@ -19,7 +19,7 @@
     "db:migrate": "prisma migrate dev"
   },
   "dependencies": {
-    "@prisma/client": "latest",
+    "@prisma/client": "^6.19.3",
     "next": "latest",
     "react": "latest",
     "react-dom": "latest",
@@ -35,7 +35,7 @@
     "eslint-config-next": "latest",
     "jsdom": "latest",
     "prettier": "latest",
-    "prisma": "latest",
+    "prisma": "^6.19.3",
     "typescript": "latest",
     "vitest": "latest"
   },

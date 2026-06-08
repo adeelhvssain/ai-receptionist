@@ -46,7 +46,7 @@ jobs:
         run: npm ci
 
       - name: Run quality checks
-        run: npm run check
+        run: npm run db:generate && npm run check
 
       - name: Build package
         run: npm run build

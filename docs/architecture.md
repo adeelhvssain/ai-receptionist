@@ -40,6 +40,7 @@ Responsible for:
 Suggested endpoints:
 
 - `POST /api/bookings/evaluate`
+- `POST /api/bookings`
 - `POST /api/voice/check-booking`
 - `POST /api/voice/create-booking`
 - `POST /api/voice/amend-booking`
