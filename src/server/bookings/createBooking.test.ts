@@ -36,8 +36,14 @@ function createFakeRepository(): {
           createdAt: new Date("2026-06-08T12:00:00.000Z"),
         } satisfies PersistedBooking;
       },
+      async getById() {
+        throw new Error("getById is not used in create tests");
+      },
       async listByBusinessDate() {
         throw new Error("listByBusinessDate is not used in create tests");
+      },
+      async updateStatus() {
+        throw new Error("updateStatus is not used in create tests");
       },
     },
   };

@@ -42,6 +42,8 @@ Suggested endpoints:
 - `POST /api/bookings/evaluate`
 - `POST /api/bookings`
 - `GET /api/admin/bookings?date=YYYY-MM-DD`
+- `POST /api/admin/bookings/:id/approve`
+- `POST /api/admin/bookings/:id/decline`
 - `POST /api/voice/check-booking`
 - `POST /api/voice/create-booking`
 - `POST /api/voice/amend-booking`

@@ -37,9 +37,15 @@ function createFakeRepository(bookings: ListedBooking[]): {
       async create() {
         throw new Error("create is not used in list tests");
       },
+      async getById() {
+        throw new Error("getById is not used in list tests");
+      },
       async listByBusinessDate(input) {
         listInputs.push(input);
         return bookings;
+      },
+      async updateStatus() {
+        throw new Error("updateStatus is not used in list tests");
       },
     },
   };

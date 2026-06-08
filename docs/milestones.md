@@ -14,6 +14,7 @@
 - Add booking calendar/list view.
 - Add bookings-by-date API for the dashboard.
 - Add pending approval queue.
+- Add approve and decline actions for pending bookings.
 - Add approve, decline, edit, and cancel actions.
 - Add simple authentication.
 
