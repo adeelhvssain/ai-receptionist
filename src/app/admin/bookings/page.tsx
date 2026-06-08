@@ -2,6 +2,7 @@ import { listBookingsPayload } from "@/server/bookings/listBookings";
 
 import { BookingActions } from "./BookingActions";
 import { CreateBookingForm } from "./CreateBookingForm";
+import { LogoutButton } from "./LogoutButton";
 
 export const dynamic = "force-dynamic";
 
@@ -20,7 +21,10 @@ export default async function AdminBookingsPage({ searchParams }: AdminBookingsP
   return (
     <main>
       <section>
-        <p>{response.business.name}</p>
+        <div className="admin-header">
+          <p>{response.business.name}</p>
+          <LogoutButton />
+        </div>
         <h1>Bookings for {response.date}</h1>
         <CreateBookingForm defaultDate={response.date} />
         <form className="date-filter-form">

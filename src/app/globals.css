@@ -52,6 +52,28 @@ form {
   margin: 2rem 0;
 }
 
+.admin-header {
+  align-items: center;
+  display: flex;
+  justify-content: space-between;
+  gap: 1rem;
+}
+
+.auth-panel {
+  max-width: 34rem;
+}
+
+.auth-form {
+  align-items: stretch;
+  background: #ffffff;
+  border: 1px solid #eadfee;
+  border-radius: 1.5rem;
+  box-shadow: 0 1rem 3rem rgb(39 31 47 / 8%);
+  display: grid;
+  gap: 1rem;
+  padding: 1.25rem;
+}
+
 .create-booking-form {
   align-items: end;
   background: #ffffff;

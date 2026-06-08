@@ -21,6 +21,6 @@ export default defineConfig({
     },
     environment: "jsdom",
     globals: true,
-    include: ["src/**/*.test.ts", "src/**/*.test.tsx"],
+    include: ["middleware.test.ts", "src/**/*.test.ts", "src/**/*.test.tsx"],
   },
 });
