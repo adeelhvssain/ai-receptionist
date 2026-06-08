@@ -44,6 +44,16 @@ export type BookingRepository = {
   create(input: PersistBookingInput): Promise<PersistedBooking>;
   getById(input: { businessId: string; bookingId: string }): Promise<ListedBooking | null>;
   listByBusinessDate(input: { businessId: string; businessDate: string }): Promise<ListedBooking[]>;
+  updateDetails(input: {
+    businessId: string;
+    bookingId: string;
+    startsAt: Date;
+    businessDate: string;
+    partySize: number;
+    status: BookingStatus;
+    approvalReasons: ApprovalReason[];
+    notes: string | null;
+  }): Promise<ListedBooking>;
   updateStatus(input: {
     businessId: string;
     bookingId: string;
@@ -171,6 +181,24 @@ export const prismaBookingRepository: BookingRepository = {
       },
       data: {
         status: input.status,
+      },
+      select: listedBookingSelect,
+    });
+  },
+
+  async updateDetails(input) {
+    return prisma.booking.update({
+      where: {
+        id: input.bookingId,
+        businessId: input.businessId,
+      },
+      data: {
+        startsAt: input.startsAt,
+        businessDate: input.businessDate,
+        partySize: input.partySize,
+        status: input.status,
+        approvalReasons: input.approvalReasons,
+        notes: input.notes,
       },
       select: listedBookingSelect,
     });

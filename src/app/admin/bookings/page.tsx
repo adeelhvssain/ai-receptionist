@@ -61,7 +61,14 @@ export default async function AdminBookingsPage({ searchParams }: AdminBookingsP
                   <td>{booking.partySize}</td>
                   <td>{booking.status.replaceAll("_", " ")}</td>
                   <td>
-                    <BookingActions bookingId={booking.id} status={booking.status} />
+                    <BookingActions
+                      bookingId={booking.id}
+                      status={booking.status}
+                      startsAt={booking.startsAt}
+                      partySize={booking.partySize}
+                      notes={booking.notes}
+                      timeZone={response.business.timeZone}
+                    />
                   </td>
                 </tr>
               ))}
