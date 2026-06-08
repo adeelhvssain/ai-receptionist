@@ -1,0 +1,98 @@
+import type { ApprovalReason, BookingStatus } from "@prisma/client";
+
+import type { BusinessProfile } from "@/lib/businessProfile";
+import { prisma } from "@/server/prisma";
+
+export type PersistBookingInput = {
+  business: BusinessProfile;
+  customer: {
+    name: string;
+    phoneNumber: string;
+  };
+  booking: {
+    startsAt: Date;
+    partySize: number;
+    status: BookingStatus;
+    approvalReasons: ApprovalReason[];
+    notes?: string;
+  };
+};
+
+export type PersistedBooking = {
+  id: string;
+  customerId: string;
+  businessId: string;
+  startsAt: Date;
+  partySize: number;
+  status: BookingStatus;
+  approvalReasons: ApprovalReason[];
+  notes: string | null;
+  createdAt: Date;
+};
+
+export type BookingRepository = {
+  create(input: PersistBookingInput): Promise<PersistedBooking>;
+};
+
+export const prismaBookingRepository: BookingRepository = {
+  async create(input) {
+    const business = await prisma.business.upsert({
+      where: {
+        id: input.business.id,
+      },
+      update: {
+        name: input.business.name,
+        address: input.business.address,
+        phoneNumber: input.business.phoneNumber,
+        timeZone: input.business.bookingPolicy.timeZone,
+      },
+      create: {
+        id: input.business.id,
+        name: input.business.name,
+        address: input.business.address,
+        phoneNumber: input.business.phoneNumber,
+        timeZone: input.business.bookingPolicy.timeZone,
+      },
+    });
+
+    const customer = await prisma.customer.upsert({
+      where: {
+        businessId_phoneNumber: {
+          businessId: business.id,
+          phoneNumber: input.customer.phoneNumber,
+        },
+      },
+      update: {
+        name: input.customer.name,
+      },
+      create: {
+        businessId: business.id,
+        name: input.customer.name,
+        phoneNumber: input.customer.phoneNumber,
+      },
+    });
+
+    return prisma.booking.create({
+      data: {
+        businessId: business.id,
+        customerId: customer.id,
+        startsAt: input.booking.startsAt,
+        partySize: input.booking.partySize,
+        status: input.booking.status,
+        approvalReasons: input.booking.approvalReasons,
+        notes: input.booking.notes,
+      },
+      select: {
+        id: true,
+        customerId: true,
+        businessId: true,
+        startsAt: true,
+        partySize: true,
+        status: true,
+        approvalReasons: true,
+        notes: true,
+        createdAt: true,
+      },
+    });
+  },
+};
