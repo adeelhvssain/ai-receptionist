@@ -9,19 +9,21 @@ type BookingActionsProps = {
   status: BookingStatus;
 };
 
-type ActionState = "idle" | "approving" | "declining";
+type BookingAction = "approve" | "decline" | "cancel";
+
+type ActionState = "idle" | "approving" | "declining" | "cancelling";
 
 export function BookingActions({ bookingId, status }: BookingActionsProps) {
   const router = useRouter();
   const [actionState, setActionState] = useState<ActionState>("idle");
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
 
-  if (status !== "pending_approval") {
+  if (!isActionableStatus(status)) {
     return <span className="muted">No action</span>;
   }
 
-  async function submitAction(action: "approve" | "decline") {
-    setActionState(action === "approve" ? "approving" : "declining");
+  async function submitAction(action: BookingAction) {
+    setActionState(mapActionToState(action));
     setErrorMessage(null);
 
     try {
@@ -42,22 +44,51 @@ export function BookingActions({ bookingId, status }: BookingActionsProps) {
 
   return (
     <div className="booking-actions">
-      <button
-        type="button"
-        onClick={() => void submitAction("approve")}
-        disabled={actionState !== "idle"}
-      >
-        {actionState === "approving" ? "Approving..." : "Approve"}
-      </button>
-      <button
-        type="button"
-        className="secondary"
-        onClick={() => void submitAction("decline")}
-        disabled={actionState !== "idle"}
-      >
-        {actionState === "declining" ? "Declining..." : "Decline"}
-      </button>
+      {status === "pending_approval" ? (
+        <>
+          <button
+            type="button"
+            onClick={() => void submitAction("approve")}
+            disabled={actionState !== "idle"}
+          >
+            {actionState === "approving" ? "Approving..." : "Approve"}
+          </button>
+          <button
+            type="button"
+            className="secondary"
+            onClick={() => void submitAction("decline")}
+            disabled={actionState !== "idle"}
+          >
+            {actionState === "declining" ? "Declining..." : "Decline"}
+          </button>
+        </>
+      ) : (
+        <button
+          type="button"
+          className="secondary"
+          onClick={() => void submitAction("cancel")}
+          disabled={actionState !== "idle"}
+        >
+          {actionState === "cancelling" ? "Cancelling..." : "Cancel"}
+        </button>
+      )}
       {errorMessage ? <p className="error">{errorMessage}</p> : null}
     </div>
   );
+}
+
+function isActionableStatus(status: BookingStatus): boolean {
+  return status === "pending_approval" || status === "confirmed" || status === "needs_follow_up";
+}
+
+function mapActionToState(action: BookingAction): ActionState {
+  if (action === "approve") {
+    return "approving";
+  }
+
+  if (action === "decline") {
+    return "declining";
+  }
+
+  return "cancelling";
 }
