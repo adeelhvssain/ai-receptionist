@@ -17,3 +17,4 @@
 - [ ] Customer data handling changed
 - [ ] Twilio/ElevenLabs integration changed
 - [ ] Admin-facing behaviour changed
+- [ ] Deployment or environment variables changed

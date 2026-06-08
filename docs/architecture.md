@@ -41,6 +41,7 @@ Suggested endpoints:
 
 - `POST /api/bookings/evaluate`
 - `POST /api/bookings`
+- `GET /api/health`
 - `GET /api/admin/bookings?date=YYYY-MM-DD`
 - `POST /api/admin/bookings/:id/approve`
 - `POST /api/admin/bookings/:id/decline`
@@ -97,6 +98,7 @@ Examples:
 ## Deployment Notes
 
 - Twilio and ElevenLabs webhooks must use HTTPS.
+- `/api/health` reports whether required runtime configuration is present.
 - Twilio webhook requests should be verified before being trusted.
 - Secrets must be stored as environment variables.
 - Call recordings/transcripts should be treated as sensitive personal data.
