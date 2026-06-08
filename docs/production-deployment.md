@@ -1,0 +1,89 @@
+# Production Deployment
+
+## MVP Hosting Shape
+
+Use:
+
+- Vercel for the Next.js app.
+- A managed PostgreSQL provider for `DATABASE_URL`.
+- GitHub Actions as the required quality gate before merge.
+
+Twilio and ElevenLabs can be added after the app and dashboard are live over HTTPS.
+
+## Required Environment Variables
+
+Set these in the production hosting environment:
+
+```env
+DATABASE_URL=
+ADMIN_USERNAME=
+ADMIN_PASSWORD=
+ADMIN_AUTH_SECRET=
+OWNER_PHONE_NUMBER=
+BUSINESS_ID=
+BUSINESS_NAME=
+BUSINESS_ADDRESS=
+BUSINESS_TIME_ZONE=
+BOOKING_LARGE_PARTY_THRESHOLD=
+BOOKING_TABLE_DURATION_MINUTES=
+BOOKING_APPROXIMATE_CAPACITY=
+BOOKING_OPENING_HOURS_JSON=
+BOOKING_FIXED_APPROVAL_DATES_JSON=
+BOOKING_REQUIRE_FRIDAYS_IN_DECEMBER=
+BOOKING_REQUIRE_UK_MOTHERS_DAY=
+BOOKING_REQUIRE_UK_FATHERS_DAY=
+BUSINESS_FAQS_JSON=
+```
+
+`ADMIN_PASSWORD` should be a strong unique password. `ADMIN_AUTH_SECRET` should be a long random value and must not be reused between environments.
+
+## Optional Environment Variables
+
+These are intentionally optional until the SMS and voice branches are built:
+
+```env
+BUSINESS_PHONE_NUMBER=
+TWILIO_ACCOUNT_SID=
+TWILIO_AUTH_TOKEN=
+TWILIO_FROM_NUMBER=
+ELEVENLABS_API_KEY=
+```
+
+## First Deployment
+
+1. Merge a green PR into `main`.
+2. Create a production PostgreSQL database.
+3. Add the required environment variables in Vercel.
+4. Deploy the app from `main`.
+5. Run migrations against production:
+
+```bash
+DATABASE_URL="postgresql://..." npm run db:migrate:deploy
+```
+
+6. Visit `/api/health`; it should return `status: "ok"`.
+7. Visit `/admin/bookings` and sign in with the configured admin credentials.
+8. Create a test booking and verify it appears in the dashboard.
+
+## Release Verification
+
+Before tagging a release:
+
+```bash
+npm run deploy:verify
+```
+
+After deployment:
+
+- Check `/api/health`.
+- Check `/admin/bookings`.
+- Create, approve, decline, and cancel test bookings.
+- Confirm no real customer SMS/calls are triggered until Twilio and ElevenLabs are intentionally enabled.
+
+## Operational Notes
+
+- Run `npm run db:migrate:deploy` for schema migrations; do not run `prisma migrate dev` against production.
+- Keep production secrets only in the hosting provider or CI secret store.
+- Rotate `ADMIN_AUTH_SECRET` if the admin password or session secret is exposed.
+- Keep the dashboard URL private, but do not rely on obscurity; admin auth is still required.
+- Use a staging deployment before routing the real restaurant phone number.

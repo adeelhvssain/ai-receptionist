@@ -1,0 +1,50 @@
+import { getAdminAuthConfigFromEnv } from "@/lib/adminAuth";
+
+type RuntimeReadinessEnv = Record<string, string | undefined>;
+
+export type RuntimeReadinessCheck = {
+  configured: boolean;
+  required: boolean;
+};
+
+export type RuntimeReadiness = {
+  status: "ok" | "degraded";
+  checks: {
+    database: RuntimeReadinessCheck;
+    adminAuth: RuntimeReadinessCheck;
+    twilio: RuntimeReadinessCheck;
+    elevenLabs: RuntimeReadinessCheck;
+  };
+};
+
+export function getRuntimeReadiness(env: RuntimeReadinessEnv = process.env): RuntimeReadiness {
+  const checks = {
+    database: {
+      configured: Boolean(env.DATABASE_URL),
+      required: true,
+    },
+    adminAuth: {
+      configured: Boolean(getAdminAuthConfigFromEnv(env)),
+      required: true,
+    },
+    twilio: {
+      configured: Boolean(
+        env.TWILIO_ACCOUNT_SID && env.TWILIO_AUTH_TOKEN && env.TWILIO_FROM_NUMBER,
+      ),
+      required: false,
+    },
+    elevenLabs: {
+      configured: Boolean(env.ELEVENLABS_API_KEY),
+      required: false,
+    },
+  };
+
+  const hasMissingRequiredCheck = Object.values(checks).some(
+    (check) => check.required && !check.configured,
+  );
+
+  return {
+    status: hasMissingRequiredCheck ? "degraded" : "ok",
+    checks,
+  };
+}

@@ -22,6 +22,7 @@ CI runs on pushes and pull requests:
 - Vitest with coverage.
 - npm audit blocking high and critical advisories.
 - Next.js production build.
+- Production deploy verification with `npm run deploy:verify`.
 
 The initial coverage threshold is 85%. Increase it over time as the codebase grows.
 

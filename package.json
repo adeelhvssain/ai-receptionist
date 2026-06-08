@@ -15,8 +15,11 @@
     "test:watch": "vitest",
     "audit": "npm audit --audit-level=high",
     "check": "npm run lint && npm run format && npm run typecheck && npm run test && npm run audit",
+    "postinstall": "prisma generate",
     "db:generate": "prisma generate",
-    "db:migrate": "prisma migrate dev"
+    "db:migrate": "prisma migrate dev",
+    "db:migrate:deploy": "prisma migrate deploy",
+    "deploy:verify": "npm run check && npm run build"
   },
   "dependencies": {
     "@prisma/client": "^6.19.3",

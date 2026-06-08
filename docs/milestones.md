@@ -43,6 +43,7 @@
 
 ## Phase 6: Production Hardening
 
+- Add deployment readiness checks and production runbook.
 - Add observability and alerting.
 - Add admin audit logs.
 - Add rate limiting and webhook verification.
