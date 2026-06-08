@@ -1,0 +1,68 @@
+import { fireEvent, render, screen, waitFor } from "@testing-library/react";
+import { afterEach, describe, expect, it, vi } from "vitest";
+
+import { BookingActions } from "./BookingActions";
+
+const refresh = vi.fn();
+
+vi.mock("next/navigation", () => ({
+  useRouter: () => ({
+    refresh,
+  }),
+}));
+
+afterEach(() => {
+  vi.unstubAllGlobals();
+  vi.clearAllMocks();
+});
+
+describe("BookingActions", () => {
+  it("renders no action for bookings that are not pending approval", () => {
+    render(<BookingActions bookingId="booking_123" status="confirmed" />);
+
+    expect(screen.getByText("No action")).toBeTruthy();
+    expect(screen.queryByRole("button", { name: "Approve" })).toBeNull();
+  });
+
+  it("approves a pending booking and refreshes the page", async () => {
+    const fetchMock = vi.fn().mockResolvedValue(new Response(null, { status: 200 }));
+    vi.stubGlobal("fetch", fetchMock);
+
+    render(<BookingActions bookingId="booking_123" status="pending_approval" />);
+    fireEvent.click(screen.getByRole("button", { name: "Approve" }));
+
+    await waitFor(() => {
+      expect(fetchMock).toHaveBeenCalledWith("/api/admin/bookings/booking_123/approve", {
+        method: "POST",
+      });
+      expect(refresh).toHaveBeenCalledOnce();
+    });
+  });
+
+  it("declines a pending booking and refreshes the page", async () => {
+    const fetchMock = vi.fn().mockResolvedValue(new Response(null, { status: 200 }));
+    vi.stubGlobal("fetch", fetchMock);
+
+    render(<BookingActions bookingId="booking_123" status="pending_approval" />);
+    fireEvent.click(screen.getByRole("button", { name: "Decline" }));
+
+    await waitFor(() => {
+      expect(fetchMock).toHaveBeenCalledWith("/api/admin/bookings/booking_123/decline", {
+        method: "POST",
+      });
+      expect(refresh).toHaveBeenCalledOnce();
+    });
+  });
+
+  it("shows an error when an action fails", async () => {
+    vi.stubGlobal("fetch", vi.fn().mockResolvedValue(new Response(null, { status: 409 })));
+
+    render(<BookingActions bookingId="booking_123" status="pending_approval" />);
+    fireEvent.click(screen.getByRole("button", { name: "Approve" }));
+
+    await expect(
+      screen.findByText("Could not update booking. Please refresh and try again."),
+    ).resolves.toBeTruthy();
+    expect(refresh).not.toHaveBeenCalled();
+  });
+});

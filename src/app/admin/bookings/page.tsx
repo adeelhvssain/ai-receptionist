@@ -1,5 +1,7 @@
 import { listBookingsPayload } from "@/server/bookings/listBookings";
 
+import { BookingActions } from "./BookingActions";
+
 export const dynamic = "force-dynamic";
 
 type AdminBookingsPageProps = {
@@ -35,6 +37,7 @@ export default async function AdminBookingsPage({ searchParams }: AdminBookingsP
                 <th scope="col">Phone</th>
                 <th scope="col">Party</th>
                 <th scope="col">Status</th>
+                <th scope="col">Actions</th>
               </tr>
             </thead>
             <tbody>
@@ -51,6 +54,9 @@ export default async function AdminBookingsPage({ searchParams }: AdminBookingsP
                   <td>{booking.customer.phoneNumber}</td>
                   <td>{booking.partySize}</td>
                   <td>{booking.status.replaceAll("_", " ")}</td>
+                  <td>
+                    <BookingActions bookingId={booking.id} status={booking.status} />
+                  </td>
                 </tr>
               ))}
             </tbody>
