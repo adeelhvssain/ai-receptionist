@@ -5,6 +5,7 @@ import { bookingDecisions } from "@/lib/bookingRules";
 import { purpleOliveBusinessProfile } from "@/lib/businessProfile";
 import type {
   BookingRepository,
+  ListedBooking,
   PersistBookingInput,
   PersistedBooking,
 } from "@/server/bookings/bookingRepository";
@@ -16,7 +17,28 @@ import {
 
 import { BookingCreationError, createBookingPayload } from "./createBooking";
 
-function createFakeRepository(): {
+function makeExistingBooking(overrides: Partial<ListedBooking> = {}): ListedBooking {
+  return {
+    id: "existing_booking_123",
+    customerId: "existing_customer_123",
+    businessId: "purple-olive-liverpool",
+    startsAt: new Date("2026-06-08T17:30:00.000Z"),
+    businessDate: "2026-06-08",
+    partySize: 2,
+    status: "confirmed",
+    approvalReasons: [],
+    notes: null,
+    createdAt: new Date("2026-06-08T12:00:00.000Z"),
+    customer: {
+      id: "existing_customer_123",
+      name: "Existing Customer",
+      phoneNumber: "+447700900001",
+    },
+    ...overrides,
+  };
+}
+
+function createFakeRepository(existingBookings: ListedBooking[] = []): {
   repository: BookingRepository;
   createdInputs: PersistBookingInput[];
 } {
@@ -45,7 +67,7 @@ function createFakeRepository(): {
         throw new Error("getById is not used in create tests");
       },
       async listByBusinessDate() {
-        throw new Error("listByBusinessDate is not used in create tests");
+        return existingBookings;
       },
       async updateDetails() {
         throw new Error("updateDetails is not used in create tests");
@@ -175,6 +197,36 @@ describe("createBookingPayload", () => {
     expect(response.booking).toMatchObject({
       status: "pending_approval",
       approvalReasons: ["special_event_date"],
+    });
+  });
+
+  it("requires approval when overlapping bookings exceed approximate capacity", async () => {
+    const { repository, createdInputs } = createFakeRepository([
+      makeExistingBooking({
+        partySize: 96,
+      }),
+    ]);
+
+    const response = await createBookingPayload(
+      {
+        customerName: "Adeel",
+        startsAt: "2026-06-08T18:45:00+01:00",
+        partySize: 6,
+        phoneNumber: "+447700900000",
+      },
+      repository,
+      purpleOliveBusinessProfile,
+      noopBookingSmsService,
+    );
+
+    expect(createdInputs[0]?.booking.status).toBe("pending_approval" satisfies BookingStatus);
+    expect(createdInputs[0]?.booking.approvalReasons).toEqual([
+      "capacity_limit" satisfies ApprovalReason,
+    ]);
+    expect(response.booking).toMatchObject({
+      status: "pending_approval",
+      decision: bookingDecisions.requiresApproval,
+      approvalReasons: ["capacity_limit"],
     });
   });
 

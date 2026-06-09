@@ -19,6 +19,7 @@ enum ApprovalReason {
   large_party
   special_event_date
   unclear_request
+  capacity_limit
 }
 
 enum SmsMessagePurpose {

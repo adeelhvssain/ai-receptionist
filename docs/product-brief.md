@@ -18,13 +18,13 @@ The aim is to create an AI receptionist that can answer calls, collect booking d
 
 1. Customer asks to book a table.
 2. AI collects name, date, time, party size, and phone number.
-3. System checks opening hours, event rules, and approval threshold.
+3. System checks opening hours, event rules, approval threshold, and rough capacity.
 4. Booking is auto-confirmed if allowed.
 5. Customer receives SMS confirmation.
 
 ### Approval Booking
 
-1. Customer requests party larger than 8 or a special-event date.
+1. Customer requests party larger than 8, a special-event date, or a slot that would exceed rough capacity.
 2. AI records provisional booking details.
 3. AI explains that the restaurant will confirm after review.
 4. Owner receives dashboard notification and optional SMS alert.
@@ -59,11 +59,11 @@ AI transfers or escalates calls for:
 - SMS confirmations are sent for successful bookings.
 - Owner can approve or decline pending bookings.
 - The AI does not falsely confirm bookings requiring approval.
+- The system avoids auto-confirming bookings that would exceed approximate capacity.
 
 ## Open Questions
 
 - Should callers be told they are speaking to an AI receptionist at the start of the call?
-- Should the system prevent overbooking based on rough capacity, or only record bookings initially?
 - What phone number should be used for SMS confirmations?
 - Should the existing restaurant number be ported to Twilio, forwarded to Twilio, or replaced by a Twilio number?
 - How should owner approvals be notified: dashboard only, SMS, WhatsApp, email, or all?

@@ -38,8 +38,10 @@ The caller phone number should be captured from Twilio/ElevenLabs call metadata 
 ## Capacity
 
 - Approximate restaurant capacity: 100 people
-- MVP should record bookings and flag obvious risks.
-- Future versions should calculate available capacity per 90-minute window.
+- Capacity checks use the standard table duration window.
+- Confirmed, pending-approval, and needs-follow-up bookings count towards capacity.
+- Cancelled and declined bookings do not count towards capacity.
+- Bookings can fill capacity exactly, but requests that would exceed approximate capacity require owner approval.
 
 ## Auto-Confirmation Rules
 
@@ -48,6 +50,7 @@ Bookings can be auto-confirmed when all of these are true:
 - Booking is during opening hours.
 - Party size is 8 or fewer.
 - Date is not a special-event date.
+- Overlapping active bookings plus the new party size do not exceed approximate capacity.
 - Customer provides required details.
 - Request is clear and confidence is high.
 
@@ -64,6 +67,7 @@ Bookings require owner approval when any of these are true:
 - Booking is on Mother's Day.
 - Booking is on Father's Day.
 - Booking is on any Friday in December.
+- Overlapping active bookings plus the requested party size would exceed approximate capacity.
 - Request is unclear.
 
 ## Cancellations and Amendments

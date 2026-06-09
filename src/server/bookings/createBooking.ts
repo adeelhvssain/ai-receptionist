@@ -10,6 +10,7 @@ import {
   type BookingRepository,
   type PersistedBooking,
 } from "@/server/bookings/bookingRepository";
+import { evaluateBookingCapacity } from "@/server/bookings/capacity";
 import { queuedBookingSmsService, type BookingSmsService } from "@/server/notifications/bookingSms";
 
 const createBookingPayloadSchema = z.object({
@@ -85,7 +86,27 @@ export async function createBookingPayload(
     );
   }
 
-  const status = mapDecisionToStatus(evaluation.decision);
+  const businessDate = formatDateInTimeZone(startsAt, businessProfile.bookingPolicy.timeZone);
+  const existingBookings = await repository.listByBusinessDate({
+    businessId: businessProfile.id,
+    businessDate,
+  });
+  const capacityEvaluation = evaluateBookingCapacity({
+    requestedStartsAt: startsAt,
+    requestedPartySize: parsedPayload.partySize,
+    existingBookings,
+    tableDurationMinutes: businessProfile.bookingPolicy.tableDurationMinutes,
+    approximateCapacity: businessProfile.bookingPolicy.approximateCapacity,
+  });
+  const approvalReasonInputs = [...evaluation.reasons];
+
+  if (capacityEvaluation.requiresApproval) {
+    approvalReasonInputs.push(approvalReasons.capacityLimit);
+  }
+
+  const decision =
+    approvalReasonInputs.length > 0 ? bookingDecisions.requiresApproval : evaluation.decision;
+  const status = mapDecisionToStatus(decision);
   const persistedBooking = await repository.create({
     business: businessProfile,
     customer: {
@@ -94,10 +115,10 @@ export async function createBookingPayload(
     },
     booking: {
       startsAt,
-      businessDate: formatDateInTimeZone(startsAt, businessProfile.bookingPolicy.timeZone),
+      businessDate,
       partySize: parsedPayload.partySize,
       status,
-      approvalReasons: evaluation.reasons.map(mapApprovalReason),
+      approvalReasons: approvalReasonInputs.map(mapApprovalReason),
       notes: parsedPayload.notes,
     },
   });
@@ -124,7 +145,7 @@ export async function createBookingPayload(
     persistedBooking,
     parsedPayload.customerName,
     parsedPayload.phoneNumber,
-    evaluation.decision,
+    decision,
     businessProfile,
   );
 }
@@ -138,6 +159,10 @@ function mapDecisionToStatus(decision: string): BookingStatus {
 }
 
 function mapApprovalReason(reason: string): ApprovalReason {
+  if (reason === approvalReasons.capacityLimit) {
+    return "capacity_limit";
+  }
+
   if (reason === approvalReasons.largeParty) {
     return "large_party";
   }

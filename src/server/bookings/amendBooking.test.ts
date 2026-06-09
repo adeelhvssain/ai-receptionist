@@ -43,7 +43,10 @@ function makeBooking(overrides: Partial<ListedBooking> = {}): ListedBooking {
   };
 }
 
-function createFakeRepository(booking: ListedBooking | null): {
+function createFakeRepository(
+  booking: ListedBooking | null,
+  existingBookings: ListedBooking[] = [],
+): {
   repository: BookingRepository;
   updates: DetailsUpdate[];
 } {
@@ -59,7 +62,7 @@ function createFakeRepository(booking: ListedBooking | null): {
         return booking;
       },
       async listByBusinessDate() {
-        throw new Error("listByBusinessDate is not used in amendment tests");
+        return existingBookings;
       },
       async updateDetails(input) {
         updates.push(input);
@@ -149,6 +152,35 @@ describe("amendBooking", () => {
       status: "pending_approval",
       approvalReasons: ["large_party"],
       notes: null,
+    });
+    expect(response.booking.status).toBe("pending_approval");
+    expect(queuedInputs[0]?.purpose).toBe("booking_pending_approval");
+  });
+
+  it("moves capacity-constrained amendments back to pending approval", async () => {
+    const { repository, updates } = createFakeRepository(makeBooking(), [
+      makeBooking({
+        id: "existing_booking_123",
+        partySize: 96,
+        startsAt: new Date("2026-06-08T17:30:00.000Z"),
+      }),
+    ]);
+    const { service, queuedInputs } = createFakeSmsService();
+
+    const response = await amendBooking(
+      "booking_123",
+      {
+        startsAt: "2026-06-08T18:45:00+01:00",
+        partySize: 6,
+      },
+      repository,
+      purpleOliveBusinessProfile,
+      service,
+    );
+
+    expect(updates[0]).toMatchObject({
+      status: "pending_approval",
+      approvalReasons: ["capacity_limit"],
     });
     expect(response.booking.status).toBe("pending_approval");
     expect(queuedInputs[0]?.purpose).toBe("booking_pending_approval");

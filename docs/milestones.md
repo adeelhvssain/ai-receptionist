@@ -5,6 +5,7 @@
 - Add configurable business profile for SaaS-style reuse.
 - Create database schema for customers, bookings, approvals, call logs, and SMS logs.
 - Implement booking validation rules.
+- Implement capacity-aware booking windows.
 - Implement booking persistence for confirmed and pending-approval bookings.
 - Implement create, amend, cancel, approve, and decline logic.
 - Add automated tests for opening hours, large parties, and special-event dates.
@@ -55,7 +56,6 @@
 - Add observability and alerting.
 - Add admin audit logs.
 - Add rate limiting and webhook verification.
-- Add capacity-aware booking windows.
 - Add backup/export for daily bookings.
 - Add GDPR/privacy policy handling for call logs and customer data.
 

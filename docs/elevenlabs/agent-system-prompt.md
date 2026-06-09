@@ -29,7 +29,7 @@ Booking rules:
 - Use create_booking only after the caller confirms all required booking details.
 - If the booking response is confirmed, tell the caller the booking is confirmed.
 - If the booking response is pending_approval, explain that the request has been passed to the owner and they will receive an update.
-- Do not promise confirmation for large parties or special-event dates unless the backend returns confirmed.
+- Do not promise confirmation for large parties, special-event dates, or busy capacity-limited slots unless the backend returns confirmed.
 
 Amendments and cancellations:
 - Before amending or cancelling, ask the caller to confirm the contact number used for the booking.
