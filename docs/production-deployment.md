@@ -7,8 +7,11 @@ Use:
 - Vercel for the Next.js app.
 - A managed PostgreSQL provider for `DATABASE_URL`.
 - GitHub Actions as the required quality gate before merge.
+- `vercel.json` as the source-controlled deployment configuration.
 
 Twilio and ElevenLabs can be added after the app and dashboard are live over HTTPS.
+
+For the first deployment, follow `docs/vercel-deployment-checklist.md`.
 
 ## Required Environment Variables
 
@@ -62,16 +65,18 @@ Use `docs/elevenlabs/tool-manifest.json` and `docs/elevenlabs/agent-system-promp
 1. Merge a green PR into `main`.
 2. Create a production PostgreSQL database.
 3. Add the required environment variables in Vercel.
-4. Deploy the app from `main`.
-5. Run migrations against production:
+4. Confirm Vercel is using `npm run vercel-build`.
+5. Deploy the app from `main`.
+6. Run migrations against production:
 
 ```bash
 DATABASE_URL="postgresql://..." npm run db:migrate:deploy
 ```
 
-6. Visit `/api/health`; it should return `status: "ok"`.
-7. Visit `/admin/bookings` and sign in with the configured admin credentials.
-8. Create a test booking and verify it appears in the dashboard.
+7. Visit `/api/health`; it should return `status: "ok"`.
+8. Run `npm run deploy:smoke` with `DEPLOYMENT_URL` and `VOICE_API_SECRET`.
+9. Visit `/admin/bookings` and sign in with the configured admin credentials.
+10. Create a test booking and verify it appears in the dashboard.
 
 ## Release Verification
 
@@ -83,6 +88,7 @@ npm run deploy:verify
 
 After deployment:
 
+- Run `DEPLOYMENT_URL="https://..." VOICE_API_SECRET="..." npm run deploy:smoke`.
 - Check `/api/health`.
 - Check `/admin/bookings`.
 - Create, edit, approve, decline, and cancel test bookings.

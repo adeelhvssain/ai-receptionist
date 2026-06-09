@@ -1,0 +1,104 @@
+# Vercel Deployment Checklist
+
+Use this checklist for the first production deployment and for any future SaaS tenant rollout.
+
+## 1. Create Infrastructure
+
+- Create a managed PostgreSQL database with connection pooling.
+- Prefer a UK/EU region close to Vercel `lhr1` where possible.
+- Create a Vercel project from the GitHub repository.
+- Confirm Vercel uses:
+  - Framework preset: `Next.js`
+  - Install command: `npm ci`
+  - Build command: `npm run vercel-build`
+
+## 2. Configure Environment Variables
+
+Set production variables in Vercel:
+
+```env
+DATABASE_URL=
+ADMIN_USERNAME=
+ADMIN_PASSWORD=
+ADMIN_AUTH_SECRET=
+OWNER_PHONE_NUMBER=
+BUSINESS_ID=
+BUSINESS_NAME=
+BUSINESS_ADDRESS=
+BUSINESS_TIME_ZONE=
+BOOKING_LARGE_PARTY_THRESHOLD=
+BOOKING_TABLE_DURATION_MINUTES=
+BOOKING_APPROXIMATE_CAPACITY=
+BOOKING_OPENING_HOURS_JSON=
+BOOKING_FIXED_APPROVAL_DATES_JSON=
+BOOKING_REQUIRE_FRIDAYS_IN_DECEMBER=
+BOOKING_REQUIRE_UK_MOTHERS_DAY=
+BOOKING_REQUIRE_UK_FATHERS_DAY=
+BUSINESS_FAQS_JSON=
+VOICE_API_SECRET=
+```
+
+Keep these disabled or blank for the first deploy unless intentionally testing:
+
+```env
+TWILIO_SMS_ENABLED=false
+TWILIO_ACCOUNT_SID=
+TWILIO_AUTH_TOKEN=
+TWILIO_FROM_NUMBER=
+ELEVENLABS_API_KEY=
+```
+
+## 3. Deploy Database Migrations
+
+Run migrations against production before the first live smoke test:
+
+```bash
+DATABASE_URL="postgresql://..." npm run db:migrate:deploy
+```
+
+Do not run `prisma migrate dev` against production.
+
+## 4. Deploy App
+
+- Merge a green PR into `main`.
+- Let Vercel deploy from `main`.
+- Confirm the deployment build uses `npm run vercel-build`.
+
+## 5. Smoke Test
+
+Set the deployed URL and voice secret locally:
+
+```bash
+export DEPLOYMENT_URL="https://your-project.vercel.app"
+export VOICE_API_SECRET="same_value_as_vercel"
+```
+
+Run:
+
+```bash
+npm run deploy:smoke
+```
+
+The smoke test checks:
+
+- `/api/health` returns healthy.
+- Admin APIs reject unauthenticated requests.
+- Voice APIs reject missing bearer auth.
+- Voice context accepts the configured bearer token.
+
+## 6. Manual Verification
+
+- Open `/admin/bookings`.
+- Sign in with production admin credentials.
+- Create a small confirmed booking.
+- Create a large pending-approval booking.
+- Approve, decline, edit, and cancel test bookings.
+- Confirm SMS records are queued, but not sent while `TWILIO_SMS_ENABLED=false`.
+- Confirm the ElevenLabs tool manifest base URL matches the production URL.
+
+## 7. Release Safety
+
+- Do not connect the restaurant phone number yet.
+- Do not enable real SMS until a known test number receives a controlled confirmation.
+- Do not attach ElevenLabs to Twilio until `/api/voice/context` and booking tool calls pass over HTTPS.
+- Keep production secrets in Vercel only.
