@@ -72,6 +72,7 @@ Set the deployed URL and voice secret locally:
 ```bash
 export DEPLOYMENT_URL="https://your-project.vercel.app"
 export VOICE_API_SECRET="same_value_as_vercel"
+export SMOKE_TEST_DATE="2026-06-09"
 ```
 
 Run:
@@ -83,8 +84,13 @@ npm run deploy:smoke
 The smoke test checks:
 
 - `/api/health` returns healthy.
+- Homepage loads.
+- Admin page redirects unauthenticated visitors to login.
 - Admin APIs reject unauthenticated requests.
+- Admin CSV export rejects unauthenticated requests.
 - Voice APIs reject missing bearer auth.
+- Public booking evaluation is reachable.
+- Twilio callbacks reject invalid signatures or report missing webhook config.
 - Voice context accepts the configured bearer token.
 
 ## 6. Manual Verification
