@@ -3,6 +3,11 @@ import { describe, expect, it } from "vitest";
 
 import { purpleOliveBusinessProfile } from "@/lib/businessProfile";
 import type { BookingRepository, ListedBooking } from "@/server/bookings/bookingRepository";
+import {
+  noopBookingSmsService,
+  type BookingSmsInput,
+  type BookingSmsService,
+} from "@/server/notifications/bookingSms";
 
 import { amendBooking, BookingAmendmentError } from "./amendBooking";
 
@@ -80,9 +85,23 @@ function createFakeRepository(booking: ListedBooking | null): {
   };
 }
 
+function createFakeSmsService(): { service: BookingSmsService; queuedInputs: BookingSmsInput[] } {
+  const queuedInputs: BookingSmsInput[] = [];
+
+  return {
+    queuedInputs,
+    service: {
+      async queue(input) {
+        queuedInputs.push(input);
+      },
+    },
+  };
+}
+
 describe("amendBooking", () => {
   it("amends a confirmed booking", async () => {
     const { repository, updates } = createFakeRepository(makeBooking());
+    const { service, queuedInputs } = createFakeSmsService();
 
     const response = await amendBooking(
       "booking_123",
@@ -93,6 +112,7 @@ describe("amendBooking", () => {
       },
       repository,
       purpleOliveBusinessProfile,
+      service,
     );
 
     expect(updates).toHaveLength(1);
@@ -107,10 +127,12 @@ describe("amendBooking", () => {
     });
     expect(response.booking.status).toBe("confirmed");
     expect(response.booking.notes).toBe("Window table");
+    expect(queuedInputs[0]?.purpose).toBe("booking_amended");
   });
 
   it("moves amended large-party bookings back to pending approval", async () => {
     const { repository, updates } = createFakeRepository(makeBooking());
+    const { service, queuedInputs } = createFakeSmsService();
 
     const response = await amendBooking(
       "booking_123",
@@ -120,6 +142,7 @@ describe("amendBooking", () => {
       },
       repository,
       purpleOliveBusinessProfile,
+      service,
     );
 
     expect(updates[0]).toMatchObject({
@@ -128,6 +151,7 @@ describe("amendBooking", () => {
       notes: null,
     });
     expect(response.booking.status).toBe("pending_approval");
+    expect(queuedInputs[0]?.purpose).toBe("booking_pending_approval");
   });
 
   it("rejects missing bookings", async () => {
@@ -142,6 +166,7 @@ describe("amendBooking", () => {
         },
         repository,
         purpleOliveBusinessProfile,
+        noopBookingSmsService,
       ),
     ).rejects.toThrow(BookingAmendmentError);
     expect(updates).toEqual([]);
@@ -159,6 +184,7 @@ describe("amendBooking", () => {
         },
         repository,
         purpleOliveBusinessProfile,
+        noopBookingSmsService,
       ),
     ).rejects.toThrow("active bookings");
     expect(updates).toEqual([]);
@@ -176,6 +202,7 @@ describe("amendBooking", () => {
         },
         repository,
         purpleOliveBusinessProfile,
+        noopBookingSmsService,
       ),
     ).rejects.toThrow("opening hours");
     expect(updates).toEqual([]);

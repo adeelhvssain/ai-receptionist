@@ -81,6 +81,8 @@ Initial entities:
 - `ApprovalRequest`
 - `RestaurantRule`
 
+SMS notifications are first persisted as queued `SmsMessage` records. A later Twilio branch should send those queued records, store provider message IDs, and mark failures without losing booking state.
+
 ## Booking Statuses
 
 - `pending_approval`

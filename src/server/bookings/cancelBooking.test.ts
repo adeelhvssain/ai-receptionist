@@ -3,6 +3,11 @@ import { describe, expect, it } from "vitest";
 
 import { purpleOliveBusinessProfile } from "@/lib/businessProfile";
 import type { BookingRepository, ListedBooking } from "@/server/bookings/bookingRepository";
+import {
+  noopBookingSmsService,
+  type BookingSmsInput,
+  type BookingSmsService,
+} from "@/server/notifications/bookingSms";
 
 import { cancelBooking, BookingCancellationError } from "./cancelBooking";
 
@@ -64,11 +69,30 @@ function createFakeRepository(booking: ListedBooking | null): {
   };
 }
 
+function createFakeSmsService(): { service: BookingSmsService; queuedInputs: BookingSmsInput[] } {
+  const queuedInputs: BookingSmsInput[] = [];
+
+  return {
+    queuedInputs,
+    service: {
+      async queue(input) {
+        queuedInputs.push(input);
+      },
+    },
+  };
+}
+
 describe("cancelBooking", () => {
   it("cancels a confirmed booking", async () => {
     const { repository, updates } = createFakeRepository(makeBooking());
+    const { service, queuedInputs } = createFakeSmsService();
 
-    const response = await cancelBooking("booking_123", repository, purpleOliveBusinessProfile);
+    const response = await cancelBooking(
+      "booking_123",
+      repository,
+      purpleOliveBusinessProfile,
+      service,
+    );
 
     expect(updates).toEqual([
       {
@@ -78,6 +102,7 @@ describe("cancelBooking", () => {
       },
     ]);
     expect(response.booking.status).toBe("cancelled");
+    expect(queuedInputs[0]?.purpose).toBe("booking_cancelled");
   });
 
   it("cancels a booking that needs follow up", async () => {
@@ -85,7 +110,12 @@ describe("cancelBooking", () => {
       makeBooking({ status: "needs_follow_up" }),
     );
 
-    const response = await cancelBooking("booking_123", repository, purpleOliveBusinessProfile);
+    const response = await cancelBooking(
+      "booking_123",
+      repository,
+      purpleOliveBusinessProfile,
+      noopBookingSmsService,
+    );
 
     expect(updates[0]?.status).toBe("cancelled");
     expect(response.booking.status).toBe("cancelled");
@@ -94,9 +124,9 @@ describe("cancelBooking", () => {
   it("rejects missing bookings", async () => {
     const { repository, updates } = createFakeRepository(null);
 
-    await expect(cancelBooking("missing", repository, purpleOliveBusinessProfile)).rejects.toThrow(
-      BookingCancellationError,
-    );
+    await expect(
+      cancelBooking("missing", repository, purpleOliveBusinessProfile, noopBookingSmsService),
+    ).rejects.toThrow(BookingCancellationError);
     expect(updates).toEqual([]);
   });
 
@@ -104,7 +134,7 @@ describe("cancelBooking", () => {
     const { repository, updates } = createFakeRepository(makeBooking({ status: "declined" }));
 
     await expect(
-      cancelBooking("booking_123", repository, purpleOliveBusinessProfile),
+      cancelBooking("booking_123", repository, purpleOliveBusinessProfile, noopBookingSmsService),
     ).rejects.toThrow("active bookings");
     expect(updates).toEqual([]);
   });

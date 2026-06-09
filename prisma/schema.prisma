@@ -21,6 +21,22 @@ enum ApprovalReason {
   unclear_request
 }
 
+enum SmsMessagePurpose {
+  booking_confirmed
+  booking_pending_approval
+  booking_approved
+  booking_declined
+  booking_cancelled
+  booking_amended
+}
+
+enum SmsMessageStatus {
+  queued
+  sent
+  failed
+  skipped
+}
+
 model Customer {
   id          String    @id @default(cuid())
   businessId  String
@@ -28,6 +44,7 @@ model Customer {
   name        String
   phoneNumber String
   bookings    Booking[]
+  smsMessages SmsMessage[]
   createdAt   DateTime  @default(now())
   updatedAt   DateTime  @updatedAt
 
@@ -43,6 +60,7 @@ model Business {
   timeZone    String
   customers   Customer[]
   bookings    Booking[]
+  smsMessages SmsMessage[]
   createdAt   DateTime   @default(now())
   updatedAt   DateTime   @updatedAt
 }
@@ -59,11 +77,35 @@ model Booking {
   status          BookingStatus    @default(pending_approval)
   approvalReasons ApprovalReason[]
   notes           String?
+  smsMessages     SmsMessage[]
   createdAt       DateTime         @default(now())
   updatedAt       DateTime         @updatedAt
 
   @@index([businessId])
   @@index([businessId, businessDate])
   @@index([startsAt])
+  @@index([status])
+}
+
+model SmsMessage {
+  id                String            @id @default(cuid())
+  businessId        String
+  business          Business          @relation(fields: [businessId], references: [id])
+  bookingId         String?
+  booking           Booking?          @relation(fields: [bookingId], references: [id])
+  customerId        String?
+  customer          Customer?         @relation(fields: [customerId], references: [id])
+  toNumber          String
+  body              String
+  purpose           SmsMessagePurpose
+  status            SmsMessageStatus  @default(queued)
+  providerMessageId String?
+  errorMessage      String?
+  createdAt         DateTime          @default(now())
+  updatedAt         DateTime          @updatedAt
+
+  @@index([businessId])
+  @@index([bookingId])
+  @@index([customerId])
   @@index([status])
 }

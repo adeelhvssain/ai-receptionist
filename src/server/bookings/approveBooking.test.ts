@@ -3,6 +3,11 @@ import { describe, expect, it } from "vitest";
 
 import { purpleOliveBusinessProfile } from "@/lib/businessProfile";
 import type { BookingRepository, ListedBooking } from "@/server/bookings/bookingRepository";
+import {
+  noopBookingSmsService,
+  type BookingSmsInput,
+  type BookingSmsService,
+} from "@/server/notifications/bookingSms";
 
 import { approveBooking, BookingApprovalError, declineBooking } from "./approveBooking";
 
@@ -64,11 +69,30 @@ function createFakeRepository(booking: ListedBooking | null): {
   };
 }
 
+function createFakeSmsService(): { service: BookingSmsService; queuedInputs: BookingSmsInput[] } {
+  const queuedInputs: BookingSmsInput[] = [];
+
+  return {
+    queuedInputs,
+    service: {
+      async queue(input) {
+        queuedInputs.push(input);
+      },
+    },
+  };
+}
+
 describe("approveBooking", () => {
   it("approves a pending approval booking", async () => {
     const { repository, updates } = createFakeRepository(makeBooking());
+    const { service, queuedInputs } = createFakeSmsService();
 
-    const response = await approveBooking("booking_123", repository, purpleOliveBusinessProfile);
+    const response = await approveBooking(
+      "booking_123",
+      repository,
+      purpleOliveBusinessProfile,
+      service,
+    );
 
     expect(updates).toEqual([
       {
@@ -78,23 +102,31 @@ describe("approveBooking", () => {
       },
     ]);
     expect(response.booking.status).toBe("confirmed");
+    expect(queuedInputs[0]?.purpose).toBe("booking_approved");
   });
 
   it("declines a pending approval booking", async () => {
     const { repository, updates } = createFakeRepository(makeBooking());
+    const { service, queuedInputs } = createFakeSmsService();
 
-    const response = await declineBooking("booking_123", repository, purpleOliveBusinessProfile);
+    const response = await declineBooking(
+      "booking_123",
+      repository,
+      purpleOliveBusinessProfile,
+      service,
+    );
 
     expect(updates[0]?.status).toBe("declined");
     expect(response.booking.status).toBe("declined");
+    expect(queuedInputs[0]?.purpose).toBe("booking_declined");
   });
 
   it("rejects missing bookings", async () => {
     const { repository, updates } = createFakeRepository(null);
 
-    await expect(approveBooking("missing", repository, purpleOliveBusinessProfile)).rejects.toThrow(
-      BookingApprovalError,
-    );
+    await expect(
+      approveBooking("missing", repository, purpleOliveBusinessProfile, noopBookingSmsService),
+    ).rejects.toThrow(BookingApprovalError);
     expect(updates).toEqual([]);
   });
 
@@ -102,7 +134,7 @@ describe("approveBooking", () => {
     const { repository, updates } = createFakeRepository(makeBooking({ status: "confirmed" }));
 
     await expect(
-      approveBooking("booking_123", repository, purpleOliveBusinessProfile),
+      approveBooking("booking_123", repository, purpleOliveBusinessProfile, noopBookingSmsService),
     ).rejects.toThrow("pending approval");
     expect(updates).toEqual([]);
   });

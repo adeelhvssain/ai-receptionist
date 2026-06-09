@@ -7,6 +7,7 @@ import {
   type BookingRepository,
 } from "@/server/bookings/bookingRepository";
 import { type AdminBookingSummary, toAdminBookingSummary } from "@/server/bookings/listBookings";
+import { queuedBookingSmsService, type BookingSmsService } from "@/server/notifications/bookingSms";
 
 const cancellableStatuses = new Set<BookingStatus>([
   "confirmed",
@@ -37,6 +38,7 @@ export async function cancelBooking(
   bookingId: string,
   repository: BookingRepository = prismaBookingRepository,
   businessProfile: BusinessProfile = getBusinessProfileFromEnv(),
+  bookingSmsService: BookingSmsService = queuedBookingSmsService,
 ): Promise<BookingCancellationResponse> {
   const booking = await repository.getById({
     businessId: businessProfile.id,
@@ -58,6 +60,24 @@ export async function cancelBooking(
     businessId: businessProfile.id,
     bookingId,
     status: "cancelled",
+  });
+
+  await bookingSmsService.queue({
+    purpose: "booking_cancelled",
+    business: {
+      id: businessProfile.id,
+      name: businessProfile.name,
+      timeZone: businessProfile.bookingPolicy.timeZone,
+    },
+    booking: {
+      id: updatedBooking.id,
+      startsAt: updatedBooking.startsAt,
+      partySize: updatedBooking.partySize,
+    },
+    customer: {
+      id: updatedBooking.customer.id,
+      phoneNumber: updatedBooking.customer.phoneNumber,
+    },
   });
 
   return {
