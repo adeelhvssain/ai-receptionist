@@ -72,6 +72,7 @@ Responsible for:
 - Cancelling active bookings.
 - Editing booking details.
 - Seeing call notes and escalation reasons.
+- Viewing recent Twilio call logs during rollout and support.
 
 ### Database
 
@@ -89,6 +90,8 @@ SMS notifications are first persisted as queued `SmsMessage` records. Dispatch i
 Voice tool endpoints are protected with a shared `VOICE_API_SECRET` bearer token. ElevenLabs should call these endpoints rather than receiving direct database access.
 
 Twilio call status callbacks are verified with `X-Twilio-Signature` and persisted as `CallLog` records for operational visibility before live phone routing.
+
+Admins can inspect recent call logs at `/admin/call-logs`; the page is protected by the same signed-session middleware as booking management.
 
 ElevenLabs setup assets live in `docs/elevenlabs`: the tool manifest describes the server/webhook tools, and the starter system prompt documents how the agent should orchestrate them.
 

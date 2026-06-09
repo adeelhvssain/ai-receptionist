@@ -94,6 +94,7 @@ After deployment:
 - Run `DEPLOYMENT_URL="https://..." VOICE_API_SECRET="..." npm run deploy:smoke`.
 - Check `/api/health`.
 - Check `/admin/bookings`.
+- Check `/admin/call-logs`.
 - Create, edit, approve, decline, and cancel test bookings.
 - Confirm SMS records are queued only while `TWILIO_SMS_ENABLED=false`.
 - Set `TWILIO_SMS_ENABLED=true` only for a controlled SMS smoke test to a known test number.

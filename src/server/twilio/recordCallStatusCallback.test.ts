@@ -9,6 +9,9 @@ describe("recordCallStatusCallback", () => {
   it("maps Twilio form fields to a persisted call log", async () => {
     const upserts: UpsertCallLogInput[] = [];
     const repository: CallLogRepository = {
+      async listRecent() {
+        throw new Error("listRecent is not used in record callback tests");
+      },
       async upsert(input) {
         upserts.push(input);
         return {

@@ -12,6 +12,12 @@ POST https://your-app.example.com/api/twilio/status-callback
 
 The endpoint accepts Twilio `application/x-www-form-urlencoded` status callback requests and persists them as `CallLog` records.
 
+Recent callbacks are visible in the admin dashboard at:
+
+```text
+https://your-app.example.com/admin/call-logs
+```
+
 ## Callback Events
 
 Enable these call progress events:
@@ -50,5 +56,6 @@ DATABASE_URL="postgresql://..." npm run db:migrate:deploy
 
 - Keep `TWILIO_SMS_ENABLED=false` until SMS is deliberately tested.
 - Do not route the real restaurant number until callbacks appear in `CallLog`.
+- Confirm callbacks appear in `/admin/call-logs` during staging tests.
 - Treat call metadata as customer personal data.
 - Add recording/transcript storage only after a privacy policy and retention policy exist.

@@ -23,7 +23,10 @@ export default async function AdminBookingsPage({ searchParams }: AdminBookingsP
       <section>
         <div className="admin-header">
           <p>{response.business.name}</p>
-          <LogoutButton />
+          <div className="admin-nav">
+            <a href="/admin/call-logs">Call logs</a>
+            <LogoutButton />
+          </div>
         </div>
         <h1>Bookings for {response.date}</h1>
         <CreateBookingForm defaultDate={response.date} />
