@@ -1,0 +1,300 @@
+{
+  "version": 1,
+  "baseUrlVariable": "APP_BASE_URL",
+  "auth": {
+    "type": "bearer",
+    "header": "Authorization",
+    "value": "Bearer {{secret__voice_api_secret}}",
+    "appEnvironmentVariable": "VOICE_API_SECRET"
+  },
+  "tools": [
+    {
+      "tool_config": {
+        "type": "webhook",
+        "name": "get_business_context",
+        "description": "Get restaurant details, opening hours, booking policy, and FAQs before answering customer questions.",
+        "response_timeout_secs": 10,
+        "tool_error_handling_mode": "auto",
+        "api_schema": {
+          "url": "{{APP_BASE_URL}}/api/voice/context",
+          "method": "GET",
+          "path_params_schema": {},
+          "query_params_schema": {
+            "type": "object",
+            "properties": {},
+            "required": []
+          },
+          "request_headers": {
+            "Authorization": "Bearer {{secret__voice_api_secret}}"
+          },
+          "request_body_schema": {
+            "type": "object",
+            "properties": {},
+            "required": []
+          }
+        }
+      }
+    },
+    {
+      "tool_config": {
+        "type": "webhook",
+        "name": "check_booking",
+        "description": "Check whether a requested booking can be auto-confirmed, needs owner approval, or is outside opening hours.",
+        "response_timeout_secs": 10,
+        "tool_error_handling_mode": "auto",
+        "api_schema": {
+          "url": "{{APP_BASE_URL}}/api/voice/check-booking",
+          "method": "POST",
+          "path_params_schema": {},
+          "query_params_schema": {
+            "type": "object",
+            "properties": {},
+            "required": []
+          },
+          "request_headers": {
+            "Authorization": "Bearer {{secret__voice_api_secret}}",
+            "Content-Type": "application/json"
+          },
+          "request_body_schema": {
+            "type": "object",
+            "description": "Booking details gathered from the caller before creating a booking.",
+            "required": ["customerName", "startsAt", "partySize", "phoneNumber"],
+            "properties": {
+              "customerName": {
+                "type": "string",
+                "description": "Customer name for the booking."
+              },
+              "startsAt": {
+                "type": "string",
+                "description": "Requested booking start as an ISO 8601 date-time with timezone, e.g. 2026-06-09T18:30:00+01:00."
+              },
+              "partySize": {
+                "type": "integer",
+                "description": "Number of guests."
+              },
+              "phoneNumber": {
+                "type": "string",
+                "description": "Preferred contact number confirmed with the caller. Caller ID can be used as a starting point."
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "tool_config": {
+        "type": "webhook",
+        "name": "create_booking",
+        "description": "Create a booking after the caller has confirmed their name, date, time, party size, and contact number.",
+        "response_timeout_secs": 15,
+        "tool_error_handling_mode": "auto",
+        "api_schema": {
+          "url": "{{APP_BASE_URL}}/api/voice/create-booking",
+          "method": "POST",
+          "path_params_schema": {},
+          "query_params_schema": {
+            "type": "object",
+            "properties": {},
+            "required": []
+          },
+          "request_headers": {
+            "Authorization": "Bearer {{secret__voice_api_secret}}",
+            "Content-Type": "application/json"
+          },
+          "request_body_schema": {
+            "type": "object",
+            "description": "Final booking details confirmed by the caller.",
+            "required": ["customerName", "startsAt", "partySize", "phoneNumber"],
+            "properties": {
+              "customerName": {
+                "type": "string",
+                "description": "Customer name for the booking."
+              },
+              "startsAt": {
+                "type": "string",
+                "description": "Confirmed booking start as an ISO 8601 date-time with timezone."
+              },
+              "partySize": {
+                "type": "integer",
+                "description": "Number of guests."
+              },
+              "phoneNumber": {
+                "type": "string",
+                "description": "Preferred contact number confirmed with the caller."
+              },
+              "notes": {
+                "type": "string",
+                "description": "Optional concise booking notes, such as accessibility needs or highchair requests."
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "tool_config": {
+        "type": "webhook",
+        "name": "find_bookings",
+        "description": "Find active bookings for a verified caller phone number before amending or cancelling.",
+        "response_timeout_secs": 10,
+        "tool_error_handling_mode": "auto",
+        "api_schema": {
+          "url": "{{APP_BASE_URL}}/api/voice/find-bookings",
+          "method": "POST",
+          "path_params_schema": {},
+          "query_params_schema": {
+            "type": "object",
+            "properties": {},
+            "required": []
+          },
+          "request_headers": {
+            "Authorization": "Bearer {{secret__voice_api_secret}}",
+            "Content-Type": "application/json"
+          },
+          "request_body_schema": {
+            "type": "object",
+            "description": "Lookup details for finding an existing active booking.",
+            "required": ["phoneNumber"],
+            "properties": {
+              "phoneNumber": {
+                "type": "string",
+                "description": "Phone number confirmed with the caller."
+              },
+              "businessDate": {
+                "type": "string",
+                "description": "Optional booking date in YYYY-MM-DD format when the caller knows the date."
+              },
+              "limit": {
+                "type": "integer",
+                "description": "Maximum number of active matches to return, up to 5."
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "tool_config": {
+        "type": "webhook",
+        "name": "amend_booking",
+        "description": "Amend an active booking after finding it by verified phone number and confirming the new details.",
+        "response_timeout_secs": 15,
+        "tool_error_handling_mode": "auto",
+        "api_schema": {
+          "url": "{{APP_BASE_URL}}/api/voice/amend-booking",
+          "method": "POST",
+          "path_params_schema": {},
+          "query_params_schema": {
+            "type": "object",
+            "properties": {},
+            "required": []
+          },
+          "request_headers": {
+            "Authorization": "Bearer {{secret__voice_api_secret}}",
+            "Content-Type": "application/json"
+          },
+          "request_body_schema": {
+            "type": "object",
+            "description": "New booking details for an existing active booking.",
+            "required": ["bookingId", "startsAt", "partySize"],
+            "properties": {
+              "bookingId": {
+                "type": "string",
+                "description": "Booking ID returned by find_bookings."
+              },
+              "startsAt": {
+                "type": "string",
+                "description": "New booking start as an ISO 8601 date-time with timezone."
+              },
+              "partySize": {
+                "type": "integer",
+                "description": "New number of guests."
+              },
+              "notes": {
+                "type": "string",
+                "description": "Optional amended notes. Use null only when the caller explicitly wants notes removed."
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "tool_config": {
+        "type": "webhook",
+        "name": "cancel_booking",
+        "description": "Cancel an active booking after finding it by verified phone number and confirming cancellation intent.",
+        "response_timeout_secs": 10,
+        "tool_error_handling_mode": "auto",
+        "api_schema": {
+          "url": "{{APP_BASE_URL}}/api/voice/cancel-booking",
+          "method": "POST",
+          "path_params_schema": {},
+          "query_params_schema": {
+            "type": "object",
+            "properties": {},
+            "required": []
+          },
+          "request_headers": {
+            "Authorization": "Bearer {{secret__voice_api_secret}}",
+            "Content-Type": "application/json"
+          },
+          "request_body_schema": {
+            "type": "object",
+            "description": "Booking cancellation request.",
+            "required": ["bookingId"],
+            "properties": {
+              "bookingId": {
+                "type": "string",
+                "description": "Booking ID returned by find_bookings."
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "tool_config": {
+        "type": "webhook",
+        "name": "escalate_call",
+        "description": "Request owner handoff for large parties, complaints, unclear requests, or other sensitive cases.",
+        "response_timeout_secs": 10,
+        "tool_error_handling_mode": "auto",
+        "api_schema": {
+          "url": "{{APP_BASE_URL}}/api/voice/escalate",
+          "method": "POST",
+          "path_params_schema": {},
+          "query_params_schema": {
+            "type": "object",
+            "properties": {},
+            "required": []
+          },
+          "request_headers": {
+            "Authorization": "Bearer {{secret__voice_api_secret}}",
+            "Content-Type": "application/json"
+          },
+          "request_body_schema": {
+            "type": "object",
+            "description": "Escalation request for owner follow-up or transfer.",
+            "required": ["reason", "summary"],
+            "properties": {
+              "reason": {
+                "type": "string",
+                "enum": ["large_party", "complaint", "unclear_request", "other"],
+                "description": "Reason for escalation."
+              },
+              "summary": {
+                "type": "string",
+                "description": "Short factual summary of the caller request and what has already been discussed."
+              },
+              "callerPhoneNumber": {
+                "type": "string",
+                "description": "Caller phone number if available."
+              }
+            }
+          }
+        }
+      }
+    }
+  ]
+}
