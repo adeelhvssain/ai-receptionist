@@ -13,6 +13,7 @@ export type RuntimeReadiness = {
     database: RuntimeReadinessCheck;
     adminAuth: RuntimeReadinessCheck;
     twilio: RuntimeReadinessCheck;
+    twilioWebhooks: RuntimeReadinessCheck;
     voiceTools: RuntimeReadinessCheck;
     elevenLabs: RuntimeReadinessCheck;
   };
@@ -35,6 +36,10 @@ export function getRuntimeReadiness(env: RuntimeReadinessEnv = process.env): Run
         env.TWILIO_AUTH_TOKEN &&
         env.TWILIO_FROM_NUMBER,
       ),
+      required: false,
+    },
+    twilioWebhooks: {
+      configured: Boolean(env.TWILIO_AUTH_TOKEN),
       required: false,
     },
     voiceTools: {

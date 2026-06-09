@@ -61,6 +61,7 @@ model Business {
   customers   Customer[]
   bookings    Booking[]
   smsMessages SmsMessage[]
+  callLogs    CallLog[]
   createdAt   DateTime   @default(now())
   updatedAt   DateTime   @updatedAt
 }
@@ -108,4 +109,28 @@ model SmsMessage {
   @@index([bookingId])
   @@index([customerId])
   @@index([status])
+}
+
+model CallLog {
+  id                  String   @id @default(cuid())
+  businessId          String
+  business            Business @relation(fields: [businessId], references: [id])
+  twilioCallSid       String   @unique
+  accountSid          String?
+  fromNumber          String?
+  toNumber            String?
+  callStatus          String
+  direction           String?
+  callbackSource      String?
+  sequenceNumber      Int?
+  callDurationSeconds Int?
+  durationMinutes     Int?
+  rawPayload          Json
+  createdAt           DateTime @default(now())
+  updatedAt           DateTime @updatedAt
+
+  @@index([businessId])
+  @@index([callStatus])
+  @@index([fromNumber])
+  @@index([toNumber])
 }

@@ -50,6 +50,7 @@ TWILIO_ACCOUNT_SID=
 TWILIO_AUTH_TOKEN=
 TWILIO_FROM_NUMBER=
 TWILIO_SMS_ENABLED=false
+TWILIO_WEBHOOK_BASE_URL=
 VOICE_API_SECRET=
 ELEVENLABS_API_KEY=
 ```
@@ -59,6 +60,8 @@ Keep `TWILIO_SMS_ENABLED=false` until the Twilio number is verified and you are 
 Set `VOICE_API_SECRET` before connecting ElevenLabs tools. Configure ElevenLabs to send `Authorization: Bearer <VOICE_API_SECRET>` with every `/api/voice/*` request.
 
 Use `docs/elevenlabs/tool-manifest.json` and `docs/elevenlabs/agent-system-prompt.md` when configuring the ElevenLabs agent.
+
+Use `docs/twilio-phone-routing.md` when configuring Twilio call status callbacks.
 
 ## First Deployment
 
@@ -95,6 +98,7 @@ After deployment:
 - Confirm SMS records are queued only while `TWILIO_SMS_ENABLED=false`.
 - Set `TWILIO_SMS_ENABLED=true` only for a controlled SMS smoke test to a known test number.
 - Confirm `/api/voice/context` rejects missing bearer tokens and accepts the configured `VOICE_API_SECRET`.
+- Confirm Twilio call status callbacks reach `/api/twilio/status-callback` and create `CallLog` records before routing the real restaurant number.
 - Confirm no real calls are triggered until ElevenLabs is intentionally enabled.
 
 ## Operational Notes

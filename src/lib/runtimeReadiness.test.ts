@@ -26,6 +26,10 @@ describe("getRuntimeReadiness", () => {
           configured: false,
           required: false,
         },
+        twilioWebhooks: {
+          configured: false,
+          required: false,
+        },
         voiceTools: {
           configured: false,
           required: false,
@@ -53,6 +57,9 @@ describe("getRuntimeReadiness", () => {
       checks: {
         twilio: {
           configured: false,
+        },
+        twilioWebhooks: {
+          configured: true,
         },
       },
     });

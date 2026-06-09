@@ -45,6 +45,7 @@
 - Connect Twilio number to ElevenLabs.
 - Configure handoff to owner.
 - Add call status callbacks and logs.
+- Verify Twilio webhook signatures.
 
 ## Phase 6: Production Hardening
 
