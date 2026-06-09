@@ -35,6 +35,12 @@ export default async function AdminBookingsPage({ searchParams }: AdminBookingsP
           <label htmlFor="date">Choose date</label>
           <input id="date" name="date" type="date" defaultValue={response.date} />
           <button type="submit">View bookings</button>
+          <a
+            className="button-link secondary"
+            href={`/api/admin/bookings/export?date=${response.date}`}
+          >
+            Export CSV
+          </a>
         </form>
         {response.bookings.length === 0 ? (
           <p>No bookings found for this date.</p>

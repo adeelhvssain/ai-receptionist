@@ -106,6 +106,7 @@ After deployment:
 - Check `/admin/bookings`.
 - Check `/admin/call-logs`.
 - Check `/admin/audit-logs`.
+- Download the CSV export for a test booking date from `/admin/bookings`.
 - Create, edit, approve, decline, and cancel test bookings.
 - Confirm SMS records are queued only while `TWILIO_SMS_ENABLED=false`.
 - Set `TWILIO_SMS_ENABLED=true` only for a controlled SMS smoke test to a known test number.

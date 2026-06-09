@@ -56,7 +56,7 @@
 - Add observability and alerting.
 - Add admin audit logs for booking changes.
 - Add rate limiting for public booking, voice, and Twilio endpoints.
-- Add backup/export for daily bookings.
+- Add backup/export for daily bookings as CSV.
 - Add GDPR/privacy policy handling for call logs and customer data.
 
 ## Suggested Build Order
