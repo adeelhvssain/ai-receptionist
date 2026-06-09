@@ -10,6 +10,7 @@ import {
   type BookingRepository,
   type PersistedBooking,
 } from "@/server/bookings/bookingRepository";
+import { queuedBookingSmsService, type BookingSmsService } from "@/server/notifications/bookingSms";
 
 const createBookingPayloadSchema = z.object({
   customerName: z.string().min(1),
@@ -58,6 +59,7 @@ export async function createBookingPayload(
   payload: unknown,
   repository: BookingRepository = prismaBookingRepository,
   businessProfile: BusinessProfile = getBusinessProfileFromEnv(),
+  bookingSmsService: BookingSmsService = queuedBookingSmsService,
 ): Promise<CreateBookingResponse> {
   const parsedPayload = createBookingPayloadSchema.parse(payload);
   const startsAt = new Date(parsedPayload.startsAt);
@@ -97,6 +99,24 @@ export async function createBookingPayload(
       status,
       approvalReasons: evaluation.reasons.map(mapApprovalReason),
       notes: parsedPayload.notes,
+    },
+  });
+
+  await bookingSmsService.queue({
+    purpose: status === "confirmed" ? "booking_confirmed" : "booking_pending_approval",
+    business: {
+      id: businessProfile.id,
+      name: businessProfile.name,
+      timeZone: businessProfile.bookingPolicy.timeZone,
+    },
+    booking: {
+      id: persistedBooking.id,
+      startsAt: persistedBooking.startsAt,
+      partySize: persistedBooking.partySize,
+    },
+    customer: {
+      id: persistedBooking.customerId,
+      phoneNumber: parsedPayload.phoneNumber,
     },
   });
 

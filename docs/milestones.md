@@ -24,6 +24,7 @@
 
 ## Phase 3: Twilio SMS
 
+- Add SMS message persistence and queued notification records.
 - Add Twilio client.
 - Send SMS confirmation for confirmed bookings.
 - Send pending, approved, declined, amended, and cancelled SMS updates.

@@ -8,6 +8,11 @@ import type {
   PersistBookingInput,
   PersistedBooking,
 } from "@/server/bookings/bookingRepository";
+import {
+  noopBookingSmsService,
+  type BookingSmsInput,
+  type BookingSmsService,
+} from "@/server/notifications/bookingSms";
 
 import { BookingCreationError, createBookingPayload } from "./createBooking";
 
@@ -52,9 +57,23 @@ function createFakeRepository(): {
   };
 }
 
+function createFakeSmsService(): { service: BookingSmsService; queuedInputs: BookingSmsInput[] } {
+  const queuedInputs: BookingSmsInput[] = [];
+
+  return {
+    queuedInputs,
+    service: {
+      async queue(input) {
+        queuedInputs.push(input);
+      },
+    },
+  };
+}
+
 describe("createBookingPayload", () => {
   it("persists auto-confirmed bookings as confirmed", async () => {
     const { repository, createdInputs } = createFakeRepository();
+    const { service, queuedInputs } = createFakeSmsService();
 
     const response = await createBookingPayload(
       {
@@ -65,6 +84,7 @@ describe("createBookingPayload", () => {
       },
       repository,
       purpleOliveBusinessProfile,
+      service,
     );
 
     expect(createdInputs).toHaveLength(1);
@@ -88,10 +108,24 @@ describe("createBookingPayload", () => {
         approvalReasons: [],
       },
     });
+    expect(queuedInputs).toMatchObject([
+      {
+        purpose: "booking_confirmed",
+        booking: {
+          id: "booking_123",
+          partySize: 2,
+        },
+        customer: {
+          id: "customer_123",
+          phoneNumber: "+447700900000",
+        },
+      },
+    ]);
   });
 
   it("persists approval-required bookings as pending approval", async () => {
     const { repository, createdInputs } = createFakeRepository();
+    const { service, queuedInputs } = createFakeSmsService();
 
     const response = await createBookingPayload(
       {
@@ -103,6 +137,7 @@ describe("createBookingPayload", () => {
       },
       repository,
       purpleOliveBusinessProfile,
+      service,
     );
 
     expect(createdInputs[0]?.booking.status).toBe("pending_approval" satisfies BookingStatus);
@@ -115,6 +150,7 @@ describe("createBookingPayload", () => {
       approvalReasons: ["large_party"],
       notes: "Birthday meal",
     });
+    expect(queuedInputs[0]?.purpose).toBe("booking_pending_approval");
   });
 
   it("persists special-event bookings with the matching approval reason", async () => {
@@ -129,6 +165,7 @@ describe("createBookingPayload", () => {
       },
       repository,
       purpleOliveBusinessProfile,
+      noopBookingSmsService,
     );
 
     expect(createdInputs[0]?.booking.status).toBe("pending_approval" satisfies BookingStatus);
@@ -154,6 +191,7 @@ describe("createBookingPayload", () => {
         },
         repository,
         purpleOliveBusinessProfile,
+        noopBookingSmsService,
       ),
     ).rejects.toThrow(BookingCreationError);
 
@@ -173,6 +211,7 @@ describe("createBookingPayload", () => {
         },
         repository,
         purpleOliveBusinessProfile,
+        noopBookingSmsService,
       ),
     ).rejects.toThrow("startsAt");
   });

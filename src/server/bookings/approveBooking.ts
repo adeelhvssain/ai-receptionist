@@ -7,6 +7,7 @@ import {
   type BookingRepository,
 } from "@/server/bookings/bookingRepository";
 import { type AdminBookingSummary, toAdminBookingSummary } from "@/server/bookings/listBookings";
+import { queuedBookingSmsService, type BookingSmsService } from "@/server/notifications/bookingSms";
 
 export type BookingApprovalAction = "approve" | "decline";
 
@@ -33,16 +34,30 @@ export async function approveBooking(
   bookingId: string,
   repository: BookingRepository = prismaBookingRepository,
   businessProfile: BusinessProfile = getBusinessProfileFromEnv(),
+  bookingSmsService: BookingSmsService = queuedBookingSmsService,
 ): Promise<BookingApprovalResponse> {
-  return updateBookingApprovalStatus(bookingId, "approve", repository, businessProfile);
+  return updateBookingApprovalStatus(
+    bookingId,
+    "approve",
+    repository,
+    businessProfile,
+    bookingSmsService,
+  );
 }
 
 export async function declineBooking(
   bookingId: string,
   repository: BookingRepository = prismaBookingRepository,
   businessProfile: BusinessProfile = getBusinessProfileFromEnv(),
+  bookingSmsService: BookingSmsService = queuedBookingSmsService,
 ): Promise<BookingApprovalResponse> {
-  return updateBookingApprovalStatus(bookingId, "decline", repository, businessProfile);
+  return updateBookingApprovalStatus(
+    bookingId,
+    "decline",
+    repository,
+    businessProfile,
+    bookingSmsService,
+  );
 }
 
 async function updateBookingApprovalStatus(
@@ -50,6 +65,7 @@ async function updateBookingApprovalStatus(
   action: BookingApprovalAction,
   repository: BookingRepository,
   businessProfile: BusinessProfile,
+  bookingSmsService: BookingSmsService,
 ): Promise<BookingApprovalResponse> {
   const booking = await repository.getById({
     businessId: businessProfile.id,
@@ -71,6 +87,24 @@ async function updateBookingApprovalStatus(
     businessId: businessProfile.id,
     bookingId,
     status: mapActionToStatus(action),
+  });
+
+  await bookingSmsService.queue({
+    purpose: action === "approve" ? "booking_approved" : "booking_declined",
+    business: {
+      id: businessProfile.id,
+      name: businessProfile.name,
+      timeZone: businessProfile.bookingPolicy.timeZone,
+    },
+    booking: {
+      id: updatedBooking.id,
+      startsAt: updatedBooking.startsAt,
+      partySize: updatedBooking.partySize,
+    },
+    customer: {
+      id: updatedBooking.customer.id,
+      phoneNumber: updatedBooking.customer.phoneNumber,
+    },
   });
 
   return {

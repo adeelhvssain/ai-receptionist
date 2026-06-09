@@ -10,6 +10,7 @@ import {
   type BookingRepository,
 } from "@/server/bookings/bookingRepository";
 import { type AdminBookingSummary, toAdminBookingSummary } from "@/server/bookings/listBookings";
+import { queuedBookingSmsService, type BookingSmsService } from "@/server/notifications/bookingSms";
 
 const amendBookingPayloadSchema = z.object({
   startsAt: z.string().min(1),
@@ -47,6 +48,7 @@ export async function amendBooking(
   payload: unknown,
   repository: BookingRepository = prismaBookingRepository,
   businessProfile: BusinessProfile = getBusinessProfileFromEnv(),
+  bookingSmsService: BookingSmsService = queuedBookingSmsService,
 ): Promise<AmendBookingResponse> {
   const parsedPayload = amendBookingPayloadSchema.parse(payload);
   const startsAt = new Date(parsedPayload.startsAt);
@@ -94,6 +96,25 @@ export async function amendBooking(
     status: mapDecisionToStatus(evaluation.decision),
     approvalReasons: evaluation.reasons.map(mapApprovalReason),
     notes: parsedPayload.notes ?? null,
+  });
+
+  await bookingSmsService.queue({
+    purpose:
+      updatedBooking.status === "pending_approval" ? "booking_pending_approval" : "booking_amended",
+    business: {
+      id: businessProfile.id,
+      name: businessProfile.name,
+      timeZone: businessProfile.bookingPolicy.timeZone,
+    },
+    booking: {
+      id: updatedBooking.id,
+      startsAt: updatedBooking.startsAt,
+      partySize: updatedBooking.partySize,
+    },
+    customer: {
+      id: updatedBooking.customer.id,
+      phoneNumber: updatedBooking.customer.phoneNumber,
+    },
   });
 
   return {
