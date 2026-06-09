@@ -1,6 +1,7 @@
 import { describe, expect, it, vi } from "vitest";
 import { ZodError } from "zod";
 
+import { recordAdminAuditEvent } from "@/server/adminAudit/recordAdminAuditLog";
 import { amendBooking, BookingAmendmentError } from "@/server/bookings/amendBooking";
 
 import { PATCH } from "./route";
@@ -14,7 +15,12 @@ vi.mock("@/server/bookings/amendBooking", async (importOriginal) => {
   };
 });
 
+vi.mock("@/server/adminAudit/recordAdminAuditLog", () => ({
+  recordAdminAuditEvent: vi.fn(),
+}));
+
 const mockedAmendBooking = vi.mocked(amendBooking);
+const mockedRecordAdminAuditEvent = vi.mocked(recordAdminAuditEvent);
 
 describe("PATCH /api/admin/bookings/:bookingId", () => {
   it("amends a booking", async () => {
@@ -46,17 +52,25 @@ describe("PATCH /api/admin/bookings/:bookingId", () => {
       notes: "Window table",
     };
 
-    const response = await PATCH(
-      new Request("http://localhost", {
-        body: JSON.stringify(payload),
-        method: "PATCH",
-      }),
-      {
-        params: Promise.resolve({ bookingId: "booking_123" }),
-      },
-    );
+    const request = new Request("http://localhost", {
+      body: JSON.stringify(payload),
+      method: "PATCH",
+    });
+    const response = await PATCH(request, {
+      params: Promise.resolve({ bookingId: "booking_123" }),
+    });
 
     expect(mockedAmendBooking).toHaveBeenCalledWith("booking_123", payload);
+    expect(mockedRecordAdminAuditEvent).toHaveBeenCalledWith(request, {
+      action: "booking_amended",
+      entityType: "booking",
+      entityId: "booking_123",
+      metadata: {
+        businessDate: "2026-06-08",
+        partySize: 4,
+        status: "confirmed",
+      },
+    });
     expect(response.status).toBe(200);
     await expect(response.json()).resolves.toMatchObject({
       booking: {

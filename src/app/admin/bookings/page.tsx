@@ -25,6 +25,7 @@ export default async function AdminBookingsPage({ searchParams }: AdminBookingsP
           <p>{response.business.name}</p>
           <div className="admin-nav">
             <a href="/admin/call-logs">Call logs</a>
+            <a href="/admin/audit-logs">Audit logs</a>
             <LogoutButton />
           </div>
         </div>

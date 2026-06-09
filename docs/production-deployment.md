@@ -80,6 +80,7 @@ DATABASE_URL="postgresql://..." npm run db:migrate:deploy
 8. Run `npm run deploy:smoke` with `DEPLOYMENT_URL` and `VOICE_API_SECRET`.
 9. Visit `/admin/bookings` and sign in with the configured admin credentials.
 10. Create a test booking and verify it appears in the dashboard.
+11. Visit `/admin/audit-logs` and verify the admin booking change was recorded.
 
 ## Release Verification
 
@@ -95,6 +96,7 @@ After deployment:
 - Check `/api/health`.
 - Check `/admin/bookings`.
 - Check `/admin/call-logs`.
+- Check `/admin/audit-logs`.
 - Create, edit, approve, decline, and cancel test bookings.
 - Confirm SMS records are queued only while `TWILIO_SMS_ENABLED=false`.
 - Set `TWILIO_SMS_ENABLED=true` only for a controlled SMS smoke test to a known test number.

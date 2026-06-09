@@ -23,6 +23,7 @@ export default async function AdminCallLogsPage({ searchParams }: AdminCallLogsP
           <p>{response.business.name}</p>
           <div className="admin-nav">
             <a href="/admin/bookings">Bookings</a>
+            <a href="/admin/audit-logs">Audit logs</a>
             <LogoutButton />
           </div>
         </div>
