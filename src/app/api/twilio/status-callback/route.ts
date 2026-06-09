@@ -5,10 +5,17 @@ import {
   getTwilioWebhookConfigFromEnv,
   validateTwilioFormRequest,
 } from "@/server/twilio/twilioWebhookSignature";
+import { rateLimitRequest } from "@/server/rateLimit";
 
 export const runtime = "nodejs";
 
 export async function POST(request: Request): Promise<Response> {
+  const rateLimitExceeded = rateLimitRequest(request, "twilioCallbacks");
+
+  if (rateLimitExceeded) {
+    return rateLimitExceeded;
+  }
+
   const config = getTwilioWebhookConfigFromEnv();
 
   if (!config) {

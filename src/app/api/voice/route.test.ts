@@ -4,6 +4,7 @@ import { ZodError } from "zod";
 import { BookingAmendmentError } from "@/server/bookings/amendBooking";
 import { BookingCancellationError } from "@/server/bookings/cancelBooking";
 import { BookingCreationError } from "@/server/bookings/createBooking";
+import { resetRateLimitBucketsForTests } from "@/server/rateLimit";
 import {
   amendVoiceBooking,
   cancelVoiceBooking,
@@ -45,6 +46,7 @@ const mockedFindVoiceBookings = vi.mocked(findVoiceBookings);
 afterEach(() => {
   vi.unstubAllEnvs();
   vi.clearAllMocks();
+  resetRateLimitBucketsForTests();
 });
 
 function voiceRequest(path: string, body?: unknown, token = "voice-secret"): Request {
@@ -116,6 +118,20 @@ describe("voice API routes", () => {
       bookingPolicy: {
         largePartyThreshold: 8,
       },
+    });
+  });
+
+  it("rate limits excessive voice tool requests", async () => {
+    vi.stubEnv("VOICE_API_SECRET", "voice-secret");
+    vi.stubEnv("RATE_LIMIT_VOICE_TOOLS_LIMIT", "1");
+
+    const firstResponse = await getContext(voiceRequest("/api/voice/context"));
+    const secondResponse = await getContext(voiceRequest("/api/voice/context"));
+
+    expect(firstResponse.status).toBe(200);
+    expect(secondResponse.status).toBe(429);
+    await expect(secondResponse.json()).resolves.toMatchObject({
+      error: "rate_limited",
     });
   });
 

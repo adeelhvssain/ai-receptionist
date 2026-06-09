@@ -7,6 +7,14 @@ export default function HomePage() {
         <p>
           Booking rules, admin approvals, Twilio SMS, and ElevenLabs voice tools will be built here.
         </p>
+        <div className="home-actions">
+          <a className="button-link" href="/admin/login">
+            Admin login
+          </a>
+          <a className="button-link secondary" href="/admin/bookings">
+            Open dashboard
+          </a>
+        </div>
       </section>
     </main>
   );

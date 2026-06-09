@@ -2,6 +2,7 @@ import { createHmac } from "node:crypto";
 
 import { afterEach, describe, expect, it, vi } from "vitest";
 
+import { resetRateLimitBucketsForTests } from "@/server/rateLimit";
 import { recordCallStatusCallback } from "@/server/twilio/recordCallStatusCallback";
 
 import { POST } from "./route";
@@ -15,6 +16,7 @@ const mockedRecordCallStatusCallback = vi.mocked(recordCallStatusCallback);
 afterEach(() => {
   vi.clearAllMocks();
   vi.unstubAllEnvs();
+  resetRateLimitBucketsForTests();
 });
 
 describe("POST /api/twilio/status-callback", () => {
@@ -108,7 +110,31 @@ describe("POST /api/twilio/status-callback", () => {
 
     expect(response.status).toBe(200);
   });
+
+  it("rate limits excessive callbacks before signature validation", async () => {
+    vi.stubEnv("RATE_LIMIT_TWILIO_CALLBACKS_LIMIT", "1");
+    vi.stubEnv("TWILIO_AUTH_TOKEN", "auth-token");
+
+    const firstResponse = await POST(twilioRequest());
+    const secondResponse = await POST(twilioRequest());
+
+    expect(firstResponse.status).toBe(401);
+    expect(secondResponse.status).toBe(429);
+    expect(mockedRecordCallStatusCallback).not.toHaveBeenCalled();
+  });
 });
+
+function twilioRequest(): Request {
+  return new Request("https://example.com/api/twilio/status-callback", {
+    body: formBody(),
+    headers: {
+      "content-type": "application/x-www-form-urlencoded",
+      "x-forwarded-for": "203.0.113.30",
+      "x-twilio-signature": "wrong",
+    },
+    method: "POST",
+  });
+}
 
 function formBody(overrides: Record<string, string> = {}): string {
   return new URLSearchParams({

@@ -55,7 +55,7 @@
 - Add Vercel deployment checklist and smoke verification.
 - Add observability and alerting.
 - Add admin audit logs for booking changes.
-- Add rate limiting and webhook verification.
+- Add rate limiting for public booking, voice, and Twilio endpoints.
 - Add backup/export for daily bookings.
 - Add GDPR/privacy policy handling for call logs and customer data.
 

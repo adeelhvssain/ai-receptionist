@@ -53,11 +53,20 @@ TWILIO_SMS_ENABLED=false
 TWILIO_WEBHOOK_BASE_URL=
 VOICE_API_SECRET=
 ELEVENLABS_API_KEY=
+RATE_LIMIT_ENABLED=true
+RATE_LIMIT_PUBLIC_BOOKINGS_LIMIT=20
+RATE_LIMIT_PUBLIC_BOOKINGS_WINDOW_SECONDS=60
+RATE_LIMIT_VOICE_TOOLS_LIMIT=120
+RATE_LIMIT_VOICE_TOOLS_WINDOW_SECONDS=60
+RATE_LIMIT_TWILIO_CALLBACKS_LIMIT=180
+RATE_LIMIT_TWILIO_CALLBACKS_WINDOW_SECONDS=60
 ```
 
 Keep `TWILIO_SMS_ENABLED=false` until the Twilio number is verified and you are ready for real customer messages. With the flag disabled, queued SMS records remain in the database and dispatch sends nothing.
 
 Set `VOICE_API_SECRET` before connecting ElevenLabs tools. Configure ElevenLabs to send `Authorization: Bearer <VOICE_API_SECRET>` with every `/api/voice/*` request.
+
+Rate limits default to a safe MVP baseline. Leave `RATE_LIMIT_ENABLED=true` unless you are debugging locally; for multi-instance production traffic, replace the in-memory limiter with a shared Redis/Upstash-backed implementation.
 
 Use `docs/elevenlabs/tool-manifest.json` and `docs/elevenlabs/agent-system-prompt.md` when configuring the ElevenLabs agent.
 

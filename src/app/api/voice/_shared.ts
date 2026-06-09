@@ -4,11 +4,18 @@ import { getVoiceAuthConfigFromEnv, isVoiceToolRequestAuthorized } from "@/lib/v
 import { BookingAmendmentError } from "@/server/bookings/amendBooking";
 import { BookingCancellationError } from "@/server/bookings/cancelBooking";
 import { BookingCreationError } from "@/server/bookings/createBooking";
+import { rateLimitRequest } from "@/server/rateLimit";
 
 export async function withVoiceToolAuth(
   request: Request,
   handler: () => Promise<Response> | Response,
 ): Promise<Response> {
+  const rateLimitExceeded = rateLimitRequest(request, "voiceTools");
+
+  if (rateLimitExceeded) {
+    return rateLimitExceeded;
+  }
+
   const config = getVoiceAuthConfigFromEnv();
 
   if (!config) {
