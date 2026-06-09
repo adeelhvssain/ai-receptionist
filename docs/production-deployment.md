@@ -102,6 +102,7 @@ npm run deploy:verify
 After deployment:
 
 - Run `DEPLOYMENT_URL="https://..." VOICE_API_SECRET="..." npm run deploy:smoke`.
+- Optionally set `SMOKE_TEST_DATE=YYYY-MM-DD` when you want smoke booking checks to use a specific open date.
 - Check `/api/health`.
 - Check `/admin/bookings`.
 - Check `/admin/call-logs`.
