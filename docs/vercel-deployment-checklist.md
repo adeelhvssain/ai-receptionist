@@ -45,6 +45,7 @@ TWILIO_SMS_ENABLED=false
 TWILIO_ACCOUNT_SID=
 TWILIO_AUTH_TOKEN=
 TWILIO_FROM_NUMBER=
+TWILIO_WEBHOOK_BASE_URL=
 ELEVENLABS_API_KEY=
 ```
 
@@ -95,6 +96,7 @@ The smoke test checks:
 - Approve, decline, edit, and cancel test bookings.
 - Confirm SMS records are queued, but not sent while `TWILIO_SMS_ENABLED=false`.
 - Confirm the ElevenLabs tool manifest base URL matches the production URL.
+- Confirm Twilio callback URL is set to `/api/twilio/status-callback` before live routing.
 
 ## 7. Release Safety
 
