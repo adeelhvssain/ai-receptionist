@@ -14,6 +14,7 @@ export const bookingDecisions = {
 export type BookingDecision = (typeof bookingDecisions)[keyof typeof bookingDecisions];
 
 export const approvalReasons = {
+  capacityLimit: "capacity_limit",
   largeParty: "large_party",
   specialEventDate: "special_event_date",
 } as const;

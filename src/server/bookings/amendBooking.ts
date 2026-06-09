@@ -9,6 +9,7 @@ import {
   prismaBookingRepository,
   type BookingRepository,
 } from "@/server/bookings/bookingRepository";
+import { evaluateBookingCapacity } from "@/server/bookings/capacity";
 import { type AdminBookingSummary, toAdminBookingSummary } from "@/server/bookings/listBookings";
 import { queuedBookingSmsService, type BookingSmsService } from "@/server/notifications/bookingSms";
 
@@ -87,14 +88,36 @@ export async function amendBooking(
     );
   }
 
+  const businessDate = formatDateInTimeZone(startsAt, businessProfile.bookingPolicy.timeZone);
+  const existingBookings = await repository.listByBusinessDate({
+    businessId: businessProfile.id,
+    businessDate,
+  });
+  const capacityEvaluation = evaluateBookingCapacity({
+    requestedStartsAt: startsAt,
+    requestedPartySize: parsedPayload.partySize,
+    existingBookings,
+    tableDurationMinutes: businessProfile.bookingPolicy.tableDurationMinutes,
+    approximateCapacity: businessProfile.bookingPolicy.approximateCapacity,
+    ignoredBookingId: bookingId,
+  });
+  const approvalReasonInputs = [...evaluation.reasons];
+
+  if (capacityEvaluation.requiresApproval) {
+    approvalReasonInputs.push(approvalReasons.capacityLimit);
+  }
+
+  const decision =
+    approvalReasonInputs.length > 0 ? bookingDecisions.requiresApproval : evaluation.decision;
+
   const updatedBooking = await repository.updateDetails({
     businessId: businessProfile.id,
     bookingId,
     startsAt,
-    businessDate: formatDateInTimeZone(startsAt, businessProfile.bookingPolicy.timeZone),
+    businessDate,
     partySize: parsedPayload.partySize,
-    status: mapDecisionToStatus(evaluation.decision),
-    approvalReasons: evaluation.reasons.map(mapApprovalReason),
+    status: mapDecisionToStatus(decision),
+    approvalReasons: approvalReasonInputs.map(mapApprovalReason),
     notes: parsedPayload.notes ?? null,
   });
 
@@ -136,6 +159,10 @@ function mapDecisionToStatus(decision: string): BookingStatus {
 }
 
 function mapApprovalReason(reason: string): ApprovalReason {
+  if (reason === approvalReasons.capacityLimit) {
+    return "capacity_limit";
+  }
+
   if (reason === approvalReasons.largeParty) {
     return "large_party";
   }

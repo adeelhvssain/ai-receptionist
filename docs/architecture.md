@@ -34,6 +34,7 @@ Responsible for:
 - Creating confirmed or pending bookings.
 - Searching bookings for amendment/cancellation.
 - Applying special-date and large-party rules.
+- Applying rough capacity checks across overlapping table-duration windows.
 - Sending SMS confirmations.
 - Recording call events and handoff reasons.
 
@@ -94,6 +95,8 @@ Twilio call status callbacks are verified with `X-Twilio-Signature` and persiste
 Admins can inspect recent call logs at `/admin/call-logs`; the page is protected by the same signed-session middleware as booking management.
 
 ElevenLabs setup assets live in `docs/elevenlabs`: the tool manifest describes the server/webhook tools, and the starter system prompt documents how the agent should orchestrate them.
+
+Capacity checks are enforced in the booking create and amend use cases. The app loads active bookings for the requested business date, counts overlapping confirmed, pending-approval, and needs-follow-up bookings within the configured table duration, and marks the request as pending approval when the projected party size exceeds approximate capacity.
 
 ## Booking Statuses
 
