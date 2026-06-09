@@ -34,6 +34,7 @@
 ## Phase 4: ElevenLabs Voice Agent
 
 - Add authenticated backend voice tool endpoints.
+- Add ElevenLabs tool manifest and receptionist prompt.
 - Configure ElevenLabs agent prompts and tools.
 - Connect tools to backend API endpoints.
 - Test standard booking, approval booking, FAQ, cancellation, amendment, and escalation flows.

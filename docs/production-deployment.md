@@ -55,6 +55,8 @@ Keep `TWILIO_SMS_ENABLED=false` until the Twilio number is verified and you are 
 
 Set `VOICE_API_SECRET` before connecting ElevenLabs tools. Configure ElevenLabs to send `Authorization: Bearer <VOICE_API_SECRET>` with every `/api/voice/*` request.
 
+Use `docs/elevenlabs/tool-manifest.json` and `docs/elevenlabs/agent-system-prompt.md` when configuring the ElevenLabs agent.
+
 ## First Deployment
 
 1. Merge a green PR into `main`.

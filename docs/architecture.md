@@ -88,6 +88,8 @@ SMS notifications are first persisted as queued `SmsMessage` records. Dispatch i
 
 Voice tool endpoints are protected with a shared `VOICE_API_SECRET` bearer token. ElevenLabs should call these endpoints rather than receiving direct database access.
 
+ElevenLabs setup assets live in `docs/elevenlabs`: the tool manifest describes the server/webhook tools, and the starter system prompt documents how the agent should orchestrate them.
+
 ## Booking Statuses
 
 - `pending_approval`

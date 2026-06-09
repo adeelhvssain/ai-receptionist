@@ -1,0 +1,94 @@
+# ElevenLabs Tool Setup
+
+This folder contains the repeatable setup assets for connecting an ElevenLabs agent to the app’s voice API.
+
+## Files
+
+- `tool-manifest.json`: Webhook tool definitions for the app’s `/api/voice/*` endpoints.
+- `agent-system-prompt.md`: Starter system prompt for the restaurant receptionist agent.
+
+## Prerequisites
+
+- The app is deployed over HTTPS.
+- `VOICE_API_SECRET` is set in the app environment.
+- `OWNER_PHONE_NUMBER` is set if live owner transfer/escalation should be available.
+- An ElevenLabs agent exists in the ElevenLabs dashboard.
+
+## Secret Variables
+
+Create a secret dynamic variable in ElevenLabs:
+
+```text
+secret__voice_api_secret
+```
+
+Set its value to the same value as the app’s `VOICE_API_SECRET`.
+
+The manifest uses this header on every tool request:
+
+```text
+Authorization: Bearer {{secret__voice_api_secret}}
+```
+
+ElevenLabs documents secret dynamic variables as suitable for auth tokens because they are not sent to the LLM provider in prompts.
+
+## Base URL
+
+Replace every `{{APP_BASE_URL}}` value with the deployed app URL, for example:
+
+```text
+https://purple-olive-ai-receptionist.vercel.app
+```
+
+Do not include a trailing slash.
+
+## Tool Creation Options
+
+### Dashboard
+
+1. Open the ElevenLabs agent.
+2. Add a server/webhook tool for each item in `tool-manifest.json`.
+3. Copy the tool name, description, method, URL, headers, and request body schema.
+4. Attach all tools to the receptionist agent.
+5. Paste the prompt from `agent-system-prompt.md` into the agent system prompt.
+
+### API
+
+The manifest stores each tool as a `tool_config`. To create tools through the ElevenLabs API, post each tool one at a time:
+
+```bash
+curl -X POST "https://api.elevenlabs.io/v1/convai/tools" \
+  -H "xi-api-key: $ELEVENLABS_API_KEY" \
+  -H "Content-Type: application/json" \
+  -d '{"tool_config": { ... }}'
+```
+
+Use the individual `tool_config` objects from `tool-manifest.json` as the request body value.
+
+## Recommended Tool Order
+
+1. `get_business_context`
+2. `check_booking`
+3. `create_booking`
+4. `find_bookings`
+5. `amend_booking`
+6. `cancel_booking`
+7. `escalate_call`
+
+## Smoke Test Script
+
+After the app is deployed and tools are configured:
+
+1. Ask: “Where are you and do you have parking?” The agent should answer from business context.
+2. Ask to book a table for 4 during opening hours. It should create a confirmed booking.
+3. Ask to book for 9 people. It should create a pending approval booking, not promise confirmation.
+4. Ask to change an existing booking. It should verify the phone number, find the booking, then amend it.
+5. Ask to cancel an existing booking. It should verify the phone number, find the booking, then cancel it.
+6. Make a complaint. It should escalate rather than trying to resolve sensitive issues itself.
+
+## Important Notes
+
+- Keep `VOICE_API_SECRET` private and rotate it if exposed.
+- Keep `TWILIO_SMS_ENABLED=false` until SMS has been tested safely.
+- Do not route the real restaurant phone number until staging calls pass.
+- The backend remains the source of truth; ElevenLabs should only call tools.
