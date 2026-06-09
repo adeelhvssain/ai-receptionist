@@ -46,6 +46,7 @@
 - Configure handoff to owner.
 - Add call status callbacks and logs.
 - Verify Twilio webhook signatures.
+- Add admin call log view.
 
 ## Phase 6: Production Hardening
 

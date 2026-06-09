@@ -38,6 +38,7 @@ export type PersistedCallLog = {
 };
 
 export type CallLogRepository = {
+  listRecent(input: { businessId: string; limit: number }): Promise<PersistedCallLog[]>;
   upsert(input: UpsertCallLogInput): Promise<PersistedCallLog>;
 };
 
@@ -59,6 +60,24 @@ const callLogSelect = {
 } as const;
 
 export const prismaCallLogRepository: CallLogRepository = {
+  async listRecent(input) {
+    return prisma.callLog.findMany({
+      where: {
+        businessId: input.businessId,
+      },
+      orderBy: [
+        {
+          updatedAt: "desc",
+        },
+        {
+          createdAt: "desc",
+        },
+      ],
+      take: input.limit,
+      select: callLogSelect,
+    });
+  },
+
   async upsert(input) {
     const business = await prisma.business.upsert({
       where: {
