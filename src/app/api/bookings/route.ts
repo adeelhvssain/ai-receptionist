@@ -1,8 +1,15 @@
 import { ZodError } from "zod";
 
 import { BookingCreationError, createBookingPayload } from "@/server/bookings/createBooking";
+import { rateLimitRequest } from "@/server/rateLimit";
 
 export async function POST(request: Request): Promise<Response> {
+  const rateLimitExceeded = rateLimitRequest(request, "publicBookings");
+
+  if (rateLimitExceeded) {
+    return rateLimitExceeded;
+  }
+
   try {
     const payload: unknown = await request.json();
     return Response.json(await createBookingPayload(payload), { status: 201 });
