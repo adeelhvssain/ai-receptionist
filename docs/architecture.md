@@ -52,6 +52,7 @@ Suggested endpoints:
 - `POST /api/voice/amend-booking`
 - `POST /api/voice/cancel-booking`
 - `POST /api/voice/escalate`
+- `POST /api/admin/sms/dispatch`
 - `POST /api/twilio/status-callback`
 - `POST /api/admin/bookings/:id/approve`
 - `POST /api/admin/bookings/:id/decline`
@@ -81,7 +82,7 @@ Initial entities:
 - `ApprovalRequest`
 - `RestaurantRule`
 
-SMS notifications are first persisted as queued `SmsMessage` records. A later Twilio branch should send those queued records, store provider message IDs, and mark failures without losing booking state.
+SMS notifications are first persisted as queued `SmsMessage` records. Dispatch is explicit and requires `TWILIO_SMS_ENABLED=true`; successful sends store provider message IDs and failures are marked without losing booking state.
 
 ## Booking Statuses
 

@@ -63,6 +63,15 @@ describe("queueBookingSms", () => {
           createdAt: new Date("2026-06-08T12:00:00.000Z"),
         };
       },
+      async listQueued() {
+        throw new Error("listQueued is not used in booking SMS tests");
+      },
+      async markSent() {
+        throw new Error("markSent is not used in booking SMS tests");
+      },
+      async markFailed() {
+        throw new Error("markFailed is not used in booking SMS tests");
+      },
     };
 
     await queueBookingSms(baseInput, repository);

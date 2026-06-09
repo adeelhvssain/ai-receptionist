@@ -21,6 +21,12 @@ ADMIN_AUTH_SECRET=replace_with_a_long_random_secret
 
 Use a unique strong password and a long random secret outside local development.
 
+Keep real SMS sending disabled locally unless you are deliberately testing Twilio:
+
+```env
+TWILIO_SMS_ENABLED=false
+```
+
 ## PostgreSQL
 
 For macOS with Homebrew:

@@ -26,6 +26,7 @@
 
 - Add SMS message persistence and queued notification records.
 - Add Twilio client.
+- Add guarded queued SMS dispatch.
 - Send SMS confirmation for confirmed bookings.
 - Send pending, approved, declined, amended, and cancelled SMS updates.
 - Store outbound SMS logs.

@@ -46,8 +46,11 @@ BUSINESS_PHONE_NUMBER=
 TWILIO_ACCOUNT_SID=
 TWILIO_AUTH_TOKEN=
 TWILIO_FROM_NUMBER=
+TWILIO_SMS_ENABLED=false
 ELEVENLABS_API_KEY=
 ```
+
+Keep `TWILIO_SMS_ENABLED=false` until the Twilio number is verified and you are ready for real customer messages. With the flag disabled, queued SMS records remain in the database and dispatch sends nothing.
 
 ## First Deployment
 
@@ -78,7 +81,9 @@ After deployment:
 - Check `/api/health`.
 - Check `/admin/bookings`.
 - Create, edit, approve, decline, and cancel test bookings.
-- Confirm SMS records are queued only; no real customer SMS/calls are triggered until Twilio and ElevenLabs are intentionally enabled.
+- Confirm SMS records are queued only while `TWILIO_SMS_ENABLED=false`.
+- Set `TWILIO_SMS_ENABLED=true` only for a controlled SMS smoke test to a known test number.
+- Confirm no real calls are triggered until ElevenLabs is intentionally enabled.
 
 ## Operational Notes
 
