@@ -27,6 +27,12 @@ Keep real SMS sending disabled locally unless you are deliberately testing Twili
 TWILIO_SMS_ENABLED=false
 ```
 
+Set a local voice tool secret before testing `/api/voice/*` routes:
+
+```env
+VOICE_API_SECRET=local_voice_secret
+```
+
 ## PostgreSQL
 
 For macOS with Homebrew:

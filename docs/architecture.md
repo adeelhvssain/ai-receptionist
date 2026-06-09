@@ -48,7 +48,9 @@ Suggested endpoints:
 - `POST /api/admin/bookings/:id/decline`
 - `POST /api/admin/bookings/:id/cancel`
 - `POST /api/voice/check-booking`
+- `GET /api/voice/context`
 - `POST /api/voice/create-booking`
+- `POST /api/voice/find-bookings`
 - `POST /api/voice/amend-booking`
 - `POST /api/voice/cancel-booking`
 - `POST /api/voice/escalate`
@@ -83,6 +85,8 @@ Initial entities:
 - `RestaurantRule`
 
 SMS notifications are first persisted as queued `SmsMessage` records. Dispatch is explicit and requires `TWILIO_SMS_ENABLED=true`; successful sends store provider message IDs and failures are marked without losing booking state.
+
+Voice tool endpoints are protected with a shared `VOICE_API_SECRET` bearer token. ElevenLabs should call these endpoints rather than receiving direct database access.
 
 ## Booking Statuses
 

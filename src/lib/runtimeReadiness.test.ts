@@ -26,6 +26,10 @@ describe("getRuntimeReadiness", () => {
           configured: false,
           required: false,
         },
+        voiceTools: {
+          configured: false,
+          required: false,
+        },
         elevenLabs: {
           configured: false,
           required: false,
@@ -81,6 +85,25 @@ describe("getRuntimeReadiness", () => {
         },
         adminAuth: {
           configured: false,
+        },
+      },
+    });
+  });
+
+  it("marks voice tools configured when the voice API secret is present", () => {
+    expect(
+      getRuntimeReadiness({
+        DATABASE_URL: "postgresql://example",
+        ADMIN_USERNAME: "admin",
+        ADMIN_PASSWORD: "password",
+        ADMIN_AUTH_SECRET: "secret",
+        VOICE_API_SECRET: "voice-secret",
+      }),
+    ).toMatchObject({
+      checks: {
+        voiceTools: {
+          configured: true,
+          required: false,
         },
       },
     });
