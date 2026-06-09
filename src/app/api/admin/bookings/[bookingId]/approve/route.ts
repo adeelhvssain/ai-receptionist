@@ -1,3 +1,4 @@
+import { recordAdminAuditEvent } from "@/server/adminAudit/recordAdminAuditLog";
 import { approveBooking, BookingApprovalError } from "@/server/bookings/approveBooking";
 
 type BookingApprovalRouteContext = {
@@ -7,12 +8,25 @@ type BookingApprovalRouteContext = {
 };
 
 export async function POST(
-  _request: Request,
+  request: Request,
   context: BookingApprovalRouteContext,
 ): Promise<Response> {
   try {
     const params = await context.params;
-    return Response.json(await approveBooking(params.bookingId));
+    const response = await approveBooking(params.bookingId);
+
+    await recordAdminAuditEvent(request, {
+      action: "booking_approved",
+      entityType: "booking",
+      entityId: params.bookingId,
+      metadata: {
+        businessDate: response.booking.businessDate,
+        partySize: response.booking.partySize,
+        status: response.booking.status,
+      },
+    });
+
+    return Response.json(response);
   } catch (error) {
     if (error instanceof BookingApprovalError) {
       return Response.json(

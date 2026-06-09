@@ -35,7 +35,7 @@ describe("CreateBookingForm", () => {
     fireEvent.click(screen.getByRole("button", { name: "Save booking" }));
 
     await waitFor(() => {
-      expect(fetchMock).toHaveBeenCalledWith("/api/bookings", {
+      expect(fetchMock).toHaveBeenCalledWith("/api/admin/bookings", {
         method: "POST",
         headers: {
           "Content-Type": "application/json",

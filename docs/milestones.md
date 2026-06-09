@@ -54,7 +54,7 @@
 - Add deployment readiness checks and production runbook.
 - Add Vercel deployment checklist and smoke verification.
 - Add observability and alerting.
-- Add admin audit logs.
+- Add admin audit logs for booking changes.
 - Add rate limiting and webhook verification.
 - Add backup/export for daily bookings.
 - Add GDPR/privacy policy handling for call logs and customer data.

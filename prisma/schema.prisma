@@ -38,6 +38,14 @@ enum SmsMessageStatus {
   skipped
 }
 
+enum AdminAuditAction {
+  booking_created
+  booking_amended
+  booking_approved
+  booking_declined
+  booking_cancelled
+}
+
 model Customer {
   id          String    @id @default(cuid())
   businessId  String
@@ -63,6 +71,7 @@ model Business {
   bookings    Booking[]
   smsMessages SmsMessage[]
   callLogs    CallLog[]
+  auditLogs   AdminAuditLog[]
   createdAt   DateTime   @default(now())
   updatedAt   DateTime   @updatedAt
 }
@@ -134,4 +143,23 @@ model CallLog {
   @@index([callStatus])
   @@index([fromNumber])
   @@index([toNumber])
+}
+
+model AdminAuditLog {
+  id         String           @id @default(cuid())
+  businessId String
+  business   Business         @relation(fields: [businessId], references: [id])
+  actor      String
+  action     AdminAuditAction
+  entityType String?
+  entityId   String?
+  ipAddress  String?
+  userAgent  String?
+  metadata   Json?
+  createdAt  DateTime         @default(now())
+
+  @@index([businessId])
+  @@index([action])
+  @@index([entityType, entityId])
+  @@index([createdAt])
 }

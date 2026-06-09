@@ -1,3 +1,4 @@
+import { recordAdminAuditEvent } from "@/server/adminAudit/recordAdminAuditLog";
 import { cancelBooking, BookingCancellationError } from "@/server/bookings/cancelBooking";
 
 type BookingCancellationRouteContext = {
@@ -7,12 +8,25 @@ type BookingCancellationRouteContext = {
 };
 
 export async function POST(
-  _request: Request,
+  request: Request,
   context: BookingCancellationRouteContext,
 ): Promise<Response> {
   try {
     const params = await context.params;
-    return Response.json(await cancelBooking(params.bookingId));
+    const response = await cancelBooking(params.bookingId);
+
+    await recordAdminAuditEvent(request, {
+      action: "booking_cancelled",
+      entityType: "booking",
+      entityId: params.bookingId,
+      metadata: {
+        businessDate: response.booking.businessDate,
+        partySize: response.booking.partySize,
+        status: response.booking.status,
+      },
+    });
+
+    return Response.json(response);
   } catch (error) {
     if (error instanceof BookingCancellationError) {
       return Response.json(

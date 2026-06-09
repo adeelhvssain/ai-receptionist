@@ -1,5 +1,6 @@
 import { ZodError } from "zod";
 
+import { recordAdminAuditEvent } from "@/server/adminAudit/recordAdminAuditLog";
 import { amendBooking, BookingAmendmentError } from "@/server/bookings/amendBooking";
 
 type BookingRouteContext = {
@@ -12,7 +13,20 @@ export async function PATCH(request: Request, context: BookingRouteContext): Pro
   try {
     const params = await context.params;
     const payload: unknown = await request.json();
-    return Response.json(await amendBooking(params.bookingId, payload));
+    const response = await amendBooking(params.bookingId, payload);
+
+    await recordAdminAuditEvent(request, {
+      action: "booking_amended",
+      entityType: "booking",
+      entityId: params.bookingId,
+      metadata: {
+        businessDate: response.booking.businessDate,
+        partySize: response.booking.partySize,
+        status: response.booking.status,
+      },
+    });
+
+    return Response.json(response);
   } catch (error) {
     if (error instanceof ZodError) {
       return Response.json(

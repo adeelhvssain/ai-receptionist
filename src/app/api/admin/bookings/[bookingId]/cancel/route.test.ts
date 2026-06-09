@@ -1,5 +1,6 @@
 import { describe, expect, it, vi } from "vitest";
 
+import { recordAdminAuditEvent } from "@/server/adminAudit/recordAdminAuditLog";
 import { cancelBooking, BookingCancellationError } from "@/server/bookings/cancelBooking";
 
 import { POST } from "./route";
@@ -13,7 +14,12 @@ vi.mock("@/server/bookings/cancelBooking", async (importOriginal) => {
   };
 });
 
+vi.mock("@/server/adminAudit/recordAdminAuditLog", () => ({
+  recordAdminAuditEvent: vi.fn(),
+}));
+
 const mockedCancelBooking = vi.mocked(cancelBooking);
+const mockedRecordAdminAuditEvent = vi.mocked(recordAdminAuditEvent);
 
 describe("POST /api/admin/bookings/:bookingId/cancel", () => {
   it("cancels a booking", async () => {
@@ -40,11 +46,22 @@ describe("POST /api/admin/bookings/:bookingId/cancel", () => {
       },
     });
 
-    const response = await POST(new Request("http://localhost"), {
+    const request = new Request("http://localhost");
+    const response = await POST(request, {
       params: Promise.resolve({ bookingId: "booking_123" }),
     });
 
     expect(mockedCancelBooking).toHaveBeenCalledWith("booking_123");
+    expect(mockedRecordAdminAuditEvent).toHaveBeenCalledWith(request, {
+      action: "booking_cancelled",
+      entityType: "booking",
+      entityId: "booking_123",
+      metadata: {
+        businessDate: "2026-06-08",
+        partySize: 4,
+        status: "cancelled",
+      },
+    });
     expect(response.status).toBe(200);
     await expect(response.json()).resolves.toMatchObject({
       booking: {

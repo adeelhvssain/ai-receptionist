@@ -26,7 +26,7 @@ export function CreateBookingForm({ defaultDate }: CreateBookingFormProps) {
     const startsAt = `${formData.get("date")}T${formData.get("time")}:00`;
 
     try {
-      const response = await fetch("/api/bookings", {
+      const response = await fetch("/api/admin/bookings", {
         method: "POST",
         headers: {
           "Content-Type": "application/json",

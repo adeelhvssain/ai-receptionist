@@ -74,6 +74,7 @@ Responsible for:
 - Editing booking details.
 - Seeing call notes and escalation reasons.
 - Viewing recent Twilio call logs during rollout and support.
+- Viewing admin audit logs for booking changes.
 
 ### Database
 
@@ -92,7 +93,9 @@ Voice tool endpoints are protected with a shared `VOICE_API_SECRET` bearer token
 
 Twilio call status callbacks are verified with `X-Twilio-Signature` and persisted as `CallLog` records for operational visibility before live phone routing.
 
-Admins can inspect recent call logs at `/admin/call-logs`; the page is protected by the same signed-session middleware as booking management.
+Admins can inspect recent call logs at `/admin/call-logs` and recent admin audit logs at `/admin/audit-logs`; both pages are protected by the same signed-session middleware as booking management.
+
+Admin booking mutations record an `AdminAuditLog` row with the configured admin actor, action, booking id, request IP/user-agent metadata, and a small non-sensitive summary of the booking change.
 
 ElevenLabs setup assets live in `docs/elevenlabs`: the tool manifest describes the server/webhook tools, and the starter system prompt documents how the agent should orchestrate them.
 
