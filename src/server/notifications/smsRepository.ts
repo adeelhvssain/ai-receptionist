@@ -28,6 +28,9 @@ export type PersistedSmsMessage = {
 
 export type SmsRepository = {
   create(input: PersistSmsMessageInput): Promise<PersistedSmsMessage>;
+  listQueued(input: { limit: number }): Promise<PersistedSmsMessage[]>;
+  markSent(input: { id: string; providerMessageId: string }): Promise<PersistedSmsMessage>;
+  markFailed(input: { id: string; errorMessage: string }): Promise<PersistedSmsMessage>;
 };
 
 export const prismaSmsRepository: SmsRepository = {
@@ -57,4 +60,58 @@ export const prismaSmsRepository: SmsRepository = {
       },
     });
   },
+
+  async listQueued(input) {
+    return prisma.smsMessage.findMany({
+      where: {
+        status: "queued",
+      },
+      orderBy: {
+        createdAt: "asc",
+      },
+      take: input.limit,
+      select: smsMessageSelect,
+    });
+  },
+
+  async markSent(input) {
+    return prisma.smsMessage.update({
+      where: {
+        id: input.id,
+      },
+      data: {
+        status: "sent",
+        providerMessageId: input.providerMessageId,
+        errorMessage: null,
+      },
+      select: smsMessageSelect,
+    });
+  },
+
+  async markFailed(input) {
+    return prisma.smsMessage.update({
+      where: {
+        id: input.id,
+      },
+      data: {
+        status: "failed",
+        errorMessage: input.errorMessage,
+      },
+      select: smsMessageSelect,
+    });
+  },
 };
+
+const smsMessageSelect = {
+  id: true,
+  businessId: true,
+  bookingId: true,
+  customerId: true,
+  toNumber: true,
+  body: true,
+  purpose: true,
+  status: true,
+  providerMessageId: true,
+  errorMessage: true,
+  createdAt: true,
+} as const;

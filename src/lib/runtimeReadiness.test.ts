@@ -34,6 +34,44 @@ describe("getRuntimeReadiness", () => {
     });
   });
 
+  it("only marks Twilio configured when SMS sending is enabled", () => {
+    expect(
+      getRuntimeReadiness({
+        DATABASE_URL: "postgresql://example",
+        ADMIN_USERNAME: "admin",
+        ADMIN_PASSWORD: "password",
+        ADMIN_AUTH_SECRET: "secret",
+        TWILIO_ACCOUNT_SID: "AC123",
+        TWILIO_AUTH_TOKEN: "auth-token",
+        TWILIO_FROM_NUMBER: "+15550000000",
+      }),
+    ).toMatchObject({
+      checks: {
+        twilio: {
+          configured: false,
+        },
+      },
+    });
+    expect(
+      getRuntimeReadiness({
+        DATABASE_URL: "postgresql://example",
+        ADMIN_USERNAME: "admin",
+        ADMIN_PASSWORD: "password",
+        ADMIN_AUTH_SECRET: "secret",
+        TWILIO_ACCOUNT_SID: "AC123",
+        TWILIO_AUTH_TOKEN: "auth-token",
+        TWILIO_FROM_NUMBER: "+15550000000",
+        TWILIO_SMS_ENABLED: "true",
+      }),
+    ).toMatchObject({
+      checks: {
+        twilio: {
+          configured: true,
+        },
+      },
+    });
+  });
+
   it("returns degraded when required production config is missing", () => {
     expect(getRuntimeReadiness({})).toMatchObject({
       status: "degraded",

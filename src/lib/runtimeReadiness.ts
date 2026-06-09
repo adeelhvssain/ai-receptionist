@@ -29,7 +29,10 @@ export function getRuntimeReadiness(env: RuntimeReadinessEnv = process.env): Run
     },
     twilio: {
       configured: Boolean(
-        env.TWILIO_ACCOUNT_SID && env.TWILIO_AUTH_TOKEN && env.TWILIO_FROM_NUMBER,
+        env.TWILIO_SMS_ENABLED === "true" &&
+        env.TWILIO_ACCOUNT_SID &&
+        env.TWILIO_AUTH_TOKEN &&
+        env.TWILIO_FROM_NUMBER,
       ),
       required: false,
     },
