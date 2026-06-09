@@ -72,6 +72,7 @@ Responsible for:
 - Approving or declining pending bookings.
 - Cancelling active bookings.
 - Editing booking details.
+- Exporting daily bookings as CSV for backup and operational handover.
 - Seeing call notes and escalation reasons.
 - Viewing recent Twilio call logs during rollout and support.
 - Viewing admin audit logs for booking changes.
@@ -98,6 +99,8 @@ Public booking endpoints, voice tool endpoints, and Twilio callback endpoints ar
 Admins can inspect recent call logs at `/admin/call-logs` and recent admin audit logs at `/admin/audit-logs`; both pages are protected by the same signed-session middleware as booking management.
 
 Admin booking mutations record an `AdminAuditLog` row with the configured admin actor, action, booking id, request IP/user-agent metadata, and a small non-sensitive summary of the booking change.
+
+Daily booking exports are available from the protected dashboard via `/api/admin/bookings/export?date=YYYY-MM-DD`. The export returns CSV with booking time, customer contact, party size, status, approval reasons, notes, creation time, and booking id.
 
 ElevenLabs setup assets live in `docs/elevenlabs`: the tool manifest describes the server/webhook tools, and the starter system prompt documents how the agent should orchestrate them.
 
