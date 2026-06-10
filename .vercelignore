@@ -1,0 +1,9 @@
+.env
+.env.*
+!.env.example
+
+.venv/
+.npm-cache/
+.next/
+coverage/
+node_modules/

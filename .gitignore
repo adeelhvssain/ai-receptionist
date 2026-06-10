@@ -19,3 +19,4 @@ htmlcov/
 node_modules/
 npm-debug.log*
 tsconfig.tsbuildinfo
+.vercel
