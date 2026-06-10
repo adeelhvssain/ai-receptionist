@@ -34,6 +34,10 @@ describe("getRuntimeReadiness", () => {
           configured: false,
           required: false,
         },
+        monitoring: {
+          configured: false,
+          required: false,
+        },
         elevenLabs: {
           configured: false,
           required: false,
@@ -109,6 +113,25 @@ describe("getRuntimeReadiness", () => {
     ).toMatchObject({
       checks: {
         voiceTools: {
+          configured: true,
+          required: false,
+        },
+      },
+    });
+  });
+
+  it("marks monitoring configured when the monitoring API secret is present", () => {
+    expect(
+      getRuntimeReadiness({
+        DATABASE_URL: "postgresql://example",
+        ADMIN_USERNAME: "admin",
+        ADMIN_PASSWORD: "password",
+        ADMIN_AUTH_SECRET: "secret",
+        MONITORING_API_SECRET: "monitoring-secret",
+      }),
+    ).toMatchObject({
+      checks: {
+        monitoring: {
           configured: true,
           required: false,
         },

@@ -15,6 +15,7 @@ export type RuntimeReadiness = {
     twilio: RuntimeReadinessCheck;
     twilioWebhooks: RuntimeReadinessCheck;
     voiceTools: RuntimeReadinessCheck;
+    monitoring: RuntimeReadinessCheck;
     elevenLabs: RuntimeReadinessCheck;
   };
 };
@@ -44,6 +45,10 @@ export function getRuntimeReadiness(env: RuntimeReadinessEnv = process.env): Run
     },
     voiceTools: {
       configured: Boolean(env.VOICE_API_SECRET),
+      required: false,
+    },
+    monitoring: {
+      configured: Boolean(env.MONITORING_API_SECRET),
       required: false,
     },
     elevenLabs: {

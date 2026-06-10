@@ -43,6 +43,7 @@ Suggested endpoints:
 - `POST /api/bookings/evaluate`
 - `POST /api/bookings`
 - `GET /api/health`
+- `GET /api/monitoring/summary`
 - `GET /api/admin/bookings?date=YYYY-MM-DD`
 - `PATCH /api/admin/bookings/:id`
 - `POST /api/admin/bookings/:id/approve`
@@ -101,6 +102,8 @@ Admins can inspect recent call logs at `/admin/call-logs` and recent admin audit
 Admin booking mutations record an `AdminAuditLog` row with the configured admin actor, action, booking id, request IP/user-agent metadata, and a small non-sensitive summary of the booking change.
 
 Daily booking exports are available from the protected dashboard via `/api/admin/bookings/export?date=YYYY-MM-DD`. The export returns CSV with booking time, customer contact, party size, status, approval reasons, notes, creation time, and booking id.
+
+Monitoring summaries are available from `/api/monitoring/summary` with a separate `MONITORING_API_SECRET` bearer token. The response contains aggregate booking, SMS, call, runtime, and alert signals without exposing customer names or phone numbers.
 
 ElevenLabs setup assets live in `docs/elevenlabs`: the tool manifest describes the server/webhook tools, and the starter system prompt documents how the agent should orchestrate them.
 

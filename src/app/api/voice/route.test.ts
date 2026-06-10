@@ -86,6 +86,8 @@ function bookingResponse(status: "confirmed" | "cancelled" = "confirmed") {
 
 describe("voice API routes", () => {
   it("rejects voice requests when auth is not configured", async () => {
+    vi.stubEnv("VOICE_API_SECRET", "");
+
     const response = await getContext(new Request("http://localhost/api/voice/context"));
 
     expect(response.status).toBe(503);

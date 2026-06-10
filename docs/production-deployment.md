@@ -52,6 +52,11 @@ TWILIO_FROM_NUMBER=
 TWILIO_SMS_ENABLED=false
 TWILIO_WEBHOOK_BASE_URL=
 VOICE_API_SECRET=
+MONITORING_API_SECRET=
+MONITORING_PENDING_APPROVAL_ALERT_THRESHOLD=5
+MONITORING_QUEUED_SMS_MAX_AGE_MINUTES=15
+MONITORING_FAILED_SMS_ALERT_THRESHOLD=1
+MONITORING_FAILED_CALL_ALERT_THRESHOLD=1
 ELEVENLABS_API_KEY=
 RATE_LIMIT_ENABLED=true
 RATE_LIMIT_PUBLIC_BOOKINGS_LIMIT=20
@@ -65,6 +70,8 @@ RATE_LIMIT_TWILIO_CALLBACKS_WINDOW_SECONDS=60
 Keep `TWILIO_SMS_ENABLED=false` until the Twilio number is verified and you are ready for real customer messages. With the flag disabled, queued SMS records remain in the database and dispatch sends nothing.
 
 Set `VOICE_API_SECRET` before connecting ElevenLabs tools. Configure ElevenLabs to send `Authorization: Bearer <VOICE_API_SECRET>` with every `/api/voice/*` request.
+
+Set `MONITORING_API_SECRET` before connecting uptime tooling. Configure the monitor to call `/api/monitoring/summary` with `Authorization: Bearer <MONITORING_API_SECRET>`; the response exposes aggregate counts and alert signals without customer names or phone numbers.
 
 Rate limits default to a safe MVP baseline. Leave `RATE_LIMIT_ENABLED=true` unless you are debugging locally; for multi-instance production traffic, replace the in-memory limiter with a shared Redis/Upstash-backed implementation.
 
@@ -86,7 +93,7 @@ DATABASE_URL="postgresql://..." npm run db:migrate:deploy
 ```
 
 7. Visit `/api/health`; it should return `status: "ok"`.
-8. Run `npm run deploy:smoke` with `DEPLOYMENT_URL` and `VOICE_API_SECRET`.
+8. Run `npm run deploy:smoke` with `DEPLOYMENT_URL`, `VOICE_API_SECRET`, and `MONITORING_API_SECRET`.
 9. Visit `/admin/bookings` and sign in with the configured admin credentials.
 10. Create a test booking and verify it appears in the dashboard.
 11. Visit `/admin/audit-logs` and verify the admin booking change was recorded.
@@ -101,9 +108,10 @@ npm run deploy:verify
 
 After deployment:
 
-- Run `DEPLOYMENT_URL="https://..." VOICE_API_SECRET="..." npm run deploy:smoke`.
+- Run `DEPLOYMENT_URL="https://..." VOICE_API_SECRET="..." MONITORING_API_SECRET="..." npm run deploy:smoke`.
 - Optionally set `SMOKE_TEST_DATE=YYYY-MM-DD` when you want smoke booking checks to use a specific open date.
 - Check `/api/health`.
+- Check `/api/monitoring/summary` with the monitoring bearer token and confirm alerts are either empty or expected.
 - Check `/admin/bookings`.
 - Check `/admin/call-logs`.
 - Check `/admin/audit-logs`.
