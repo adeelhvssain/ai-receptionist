@@ -36,6 +36,11 @@ BOOKING_REQUIRE_UK_MOTHERS_DAY=
 BOOKING_REQUIRE_UK_FATHERS_DAY=
 BUSINESS_FAQS_JSON=
 VOICE_API_SECRET=
+MONITORING_API_SECRET=
+MONITORING_PENDING_APPROVAL_ALERT_THRESHOLD=5
+MONITORING_QUEUED_SMS_MAX_AGE_MINUTES=15
+MONITORING_FAILED_SMS_ALERT_THRESHOLD=1
+MONITORING_FAILED_CALL_ALERT_THRESHOLD=1
 ```
 
 Keep these disabled or blank for the first deploy unless intentionally testing:
@@ -72,6 +77,7 @@ Set the deployed URL and voice secret locally:
 ```bash
 export DEPLOYMENT_URL="https://your-project.vercel.app"
 export VOICE_API_SECRET="same_value_as_vercel"
+export MONITORING_API_SECRET="same_value_as_vercel"
 export SMOKE_TEST_DATE="2026-06-09"
 ```
 
@@ -84,6 +90,7 @@ npm run deploy:smoke
 The smoke test checks:
 
 - `/api/health` returns healthy.
+- `/api/monitoring/summary` accepts the monitoring bearer token and returns aggregate metrics.
 - Homepage loads.
 - Admin page redirects unauthenticated visitors to login.
 - Admin APIs reject unauthenticated requests.

@@ -1,5 +1,6 @@
 const deploymentUrl = process.env.DEPLOYMENT_URL;
 const voiceApiSecret = process.env.VOICE_API_SECRET;
+const monitoringApiSecret = process.env.MONITORING_API_SECRET;
 const smokeTestDate = process.env.SMOKE_TEST_DATE ?? "2026-06-09";
 
 if (!deploymentUrl) {
@@ -98,6 +99,31 @@ const checks = [
     validate: async (response) => {
       const payload = await response.json();
       return response.status === 200 && Boolean(payload.business?.name);
+    },
+  },
+  {
+    name: "monitoring summary is guarded",
+    request: () => fetch(`${baseUrl}/api/monitoring/summary`),
+    validate: (response) => response.status === 401 || response.status === 503,
+  },
+  {
+    name: "monitoring summary accepts bearer auth",
+    skip: !monitoringApiSecret,
+    request: () =>
+      fetch(`${baseUrl}/api/monitoring/summary`, {
+        headers: {
+          Authorization: `Bearer ${monitoringApiSecret}`,
+        },
+      }),
+    validate: async (response) => {
+      const payload = await response.json();
+
+      return (
+        response.status === 200 &&
+        payload.service === "purple-olive-ai-receptionist" &&
+        Boolean(payload.metrics) &&
+        Array.isArray(payload.alerts)
+      );
     },
   },
 ];
