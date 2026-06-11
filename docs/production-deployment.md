@@ -79,6 +79,8 @@ Use `docs/elevenlabs/tool-manifest.json` and `docs/elevenlabs/agent-system-promp
 
 Use `docs/twilio-phone-routing.md` when configuring Twilio call status callbacks.
 
+Use `docs/live-routing-runbook.md` before connecting a Twilio number to ElevenLabs or forwarding the real restaurant number.
+
 ## First Deployment
 
 1. Merge a green PR into `main`.
@@ -122,6 +124,7 @@ After deployment:
 - Set `TWILIO_SMS_ENABLED=true` only for a controlled SMS smoke test to a known test number.
 - Confirm `/api/voice/context` rejects missing bearer tokens and accepts the configured `VOICE_API_SECRET`.
 - Confirm Twilio call status callbacks reach `/api/twilio/status-callback` and create `CallLog` records before routing the real restaurant number.
+- Run `DEPLOYMENT_URL="https://..." VOICE_API_SECRET="..." MONITORING_API_SECRET="..." npm run live-routing:check` before connecting a live test number.
 - Confirm no real calls are triggered until ElevenLabs is intentionally enabled.
 
 ## Operational Notes

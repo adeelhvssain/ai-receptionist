@@ -2,6 +2,8 @@
 
 This guide covers the app-side setup for call status callbacks before the real restaurant number is connected.
 
+For the full controlled go-live sequence, use `docs/live-routing-runbook.md`.
+
 ## Status Callback Endpoint
 
 Configure Twilio Voice call progress callbacks to:

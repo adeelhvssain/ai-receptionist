@@ -110,6 +110,7 @@ The smoke test checks:
 - Confirm SMS records are queued, but not sent while `TWILIO_SMS_ENABLED=false`.
 - Confirm the ElevenLabs tool manifest base URL matches the production URL.
 - Confirm Twilio callback URL is set to `/api/twilio/status-callback` before live routing.
+- Run `npm run live-routing:check` before connecting Twilio to ElevenLabs.
 
 ## 7. Release Safety
 
