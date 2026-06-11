@@ -54,8 +54,16 @@ If the Twilio callback check fails with `503`, `TWILIO_AUTH_TOKEN` is not config
 1. Configure tools using `docs/elevenlabs/tool-manifest.json`.
 2. Use `docs/elevenlabs/agent-system-prompt.md` as the agent system prompt.
 3. Set ElevenLabs secret variable `secret__voice_api_secret` to the same value as `VOICE_API_SECRET`.
-4. Point every tool URL at `https://purple-olive-ai-receptionist.vercel.app`.
-5. Test tool calls in ElevenLabs before attaching a phone number.
+4. Generate production-ready tool config:
+
+```bash
+APP_BASE_URL="https://purple-olive-ai-receptionist.vercel.app" \
+ELEVENLABS_TOOLS_OUTPUT="/tmp/elevenlabs-tools.json" \
+npm --silent run elevenlabs:render-tools
+```
+
+5. Create each tool from `/tmp/elevenlabs-tools.json`.
+6. Test tool calls in ElevenLabs before attaching a phone number.
 
 ## Twilio Setup
 

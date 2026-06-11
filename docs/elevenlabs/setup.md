@@ -42,15 +42,32 @@ https://purple-olive-ai-receptionist.vercel.app
 
 Do not include a trailing slash.
 
+You can generate a production-ready manifest with URLs already rendered:
+
+```bash
+APP_BASE_URL="https://purple-olive-ai-receptionist.vercel.app" npm --silent run elevenlabs:render-tools
+```
+
+To write it to a local file for easier copy/paste:
+
+```bash
+APP_BASE_URL="https://purple-olive-ai-receptionist.vercel.app" \
+ELEVENLABS_TOOLS_OUTPUT="/tmp/elevenlabs-tools.json" \
+npm --silent run elevenlabs:render-tools
+```
+
+The rendered file still keeps `Authorization: Bearer {{secret__voice_api_secret}}`, so the ElevenLabs secret dynamic variable remains the source of truth for auth.
+
 ## Tool Creation Options
 
 ### Dashboard
 
 1. Open the ElevenLabs agent.
-2. Add a server/webhook tool for each item in `tool-manifest.json`.
-3. Copy the tool name, description, method, URL, headers, and request body schema.
-4. Attach all tools to the receptionist agent.
-5. Paste the prompt from `agent-system-prompt.md` into the agent system prompt.
+2. Generate rendered tools with `npm run elevenlabs:render-tools`.
+3. Add a server/webhook tool for each item in the rendered manifest.
+4. Copy the tool name, description, method, URL, headers, and request body schema.
+5. Attach all tools to the receptionist agent.
+6. Paste the prompt from `agent-system-prompt.md` into the agent system prompt.
 
 ### API
 
@@ -63,7 +80,7 @@ curl -X POST "https://api.elevenlabs.io/v1/convai/tools" \
   -d '{"tool_config": { ... }}'
 ```
 
-Use the individual `tool_config` objects from `tool-manifest.json` as the request body value.
+Use the individual `tool_config` objects from the rendered manifest as the request body value.
 
 ## Recommended Tool Order
 

@@ -77,6 +77,8 @@ Rate limits default to a safe MVP baseline. Leave `RATE_LIMIT_ENABLED=true` unle
 
 Use `docs/elevenlabs/tool-manifest.json` and `docs/elevenlabs/agent-system-prompt.md` when configuring the ElevenLabs agent.
 
+Use `npm --silent run elevenlabs:render-tools` with `APP_BASE_URL` to render production-ready ElevenLabs webhook tool URLs before copying them into the ElevenLabs dashboard.
+
 Use `docs/twilio-phone-routing.md` when configuring Twilio call status callbacks.
 
 Use `docs/live-routing-runbook.md` before connecting a Twilio number to ElevenLabs or forwarding the real restaurant number.
