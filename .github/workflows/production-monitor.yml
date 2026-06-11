@@ -1,0 +1,34 @@
+name: Production Monitor
+
+on:
+  schedule:
+    - cron: "*/30 * * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: production-monitor
+  cancel-in-progress: false
+
+jobs:
+  monitor:
+    name: Check production health
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v6
+
+      - name: Set up Node
+        uses: actions/setup-node@v6
+        with:
+          node-version: 22
+
+      - name: Check production health
+        env:
+          DEPLOYMENT_URL: ${{ secrets.PRODUCTION_DEPLOYMENT_URL }}
+          MONITORING_API_SECRET: ${{ secrets.MONITORING_API_SECRET }}
+        run: node scripts/check-production-monitoring.mjs
