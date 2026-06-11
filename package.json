@@ -21,6 +21,7 @@
     "db:migrate:deploy": "prisma migrate deploy",
     "deploy:smoke": "node scripts/verify-deployment.mjs",
     "monitor:production": "node scripts/check-production-monitoring.mjs",
+    "live-routing:check": "node scripts/check-live-routing-readiness.mjs",
     "deploy:verify": "npm run check && npm run build",
     "vercel-build": "npm run db:generate && npm run build"
   },
