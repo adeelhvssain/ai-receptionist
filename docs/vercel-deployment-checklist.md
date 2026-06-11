@@ -116,4 +116,6 @@ The smoke test checks:
 - Do not connect the restaurant phone number yet.
 - Do not enable real SMS until a known test number receives a controlled confirmation.
 - Do not attach ElevenLabs to Twilio until `/api/voice/context` and booking tool calls pass over HTTPS.
-- Keep production secrets in Vercel only.
+- Add GitHub repository secrets `PRODUCTION_DEPLOYMENT_URL` and `MONITORING_API_SECRET`.
+- Run the `Production Monitor` workflow manually once after configuring GitHub secrets.
+- Keep production secrets in Vercel and GitHub repository secrets only.

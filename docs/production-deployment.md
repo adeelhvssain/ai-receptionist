@@ -112,6 +112,7 @@ After deployment:
 - Optionally set `SMOKE_TEST_DATE=YYYY-MM-DD` when you want smoke booking checks to use a specific open date.
 - Check `/api/health`.
 - Check `/api/monitoring/summary` with the monitoring bearer token and confirm alerts are either empty or expected.
+- Run `DEPLOYMENT_URL="https://..." MONITORING_API_SECRET="..." npm run monitor:production` for the same check used by the scheduled GitHub monitor.
 - Check `/admin/bookings`.
 - Check `/admin/call-logs`.
 - Check `/admin/audit-logs`.
@@ -126,6 +127,8 @@ After deployment:
 ## Operational Notes
 
 - Run `npm run db:migrate:deploy` for schema migrations; do not run `prisma migrate dev` against production.
+- The `Production Monitor` GitHub Actions workflow runs every 30 minutes and can be manually dispatched from the Actions tab.
+- Set GitHub repository secrets `PRODUCTION_DEPLOYMENT_URL` and `MONITORING_API_SECRET` before relying on scheduled monitoring.
 - Keep production secrets only in the hosting provider or CI secret store.
 - Rotate `ADMIN_AUTH_SECRET` if the admin password or session secret is exposed.
 - Keep the dashboard URL private, but do not rely on obscurity; admin auth is still required.
