@@ -14,23 +14,31 @@ This folder contains the repeatable setup assets for connecting an ElevenLabs ag
 - `OWNER_PHONE_NUMBER` is set if live owner transfer/escalation should be available.
 - An ElevenLabs agent exists in the ElevenLabs dashboard.
 
-## Secret Variables
+## Environment Variable
 
-Create a secret dynamic variable in ElevenLabs:
+Create a dynamic variable in ElevenLabs with:
 
 ```text
-secret__voice_api_secret
+Label/name: voice_api_secret
+Type: String
+Environment/reference: production
 ```
 
 Set its value to the same value as the app’s `VOICE_API_SECRET`.
 
+The ElevenLabs dashboard should show this reference for the variable:
+
+```text
+{{system__env_voice_api_secret}}
+```
+
 The manifest uses this header on every tool request:
 
 ```text
-Authorization: Bearer {{secret__voice_api_secret}}
+Authorization: Bearer {{system__env_voice_api_secret}}
 ```
 
-ElevenLabs documents secret dynamic variables as suitable for auth tokens because they are not sent to the LLM provider in prompts.
+Treat this value as sensitive. If it is exposed, rotate `VOICE_API_SECRET` in Vercel, redeploy, then update the ElevenLabs variable to the new value.
 
 ## Base URL
 
@@ -56,7 +64,7 @@ ELEVENLABS_TOOLS_OUTPUT="/tmp/elevenlabs-tools.json" \
 npm --silent run elevenlabs:render-tools
 ```
 
-The rendered file still keeps `Authorization: Bearer {{secret__voice_api_secret}}`, so the ElevenLabs secret dynamic variable remains the source of truth for auth.
+The rendered file still keeps `Authorization: Bearer {{system__env_voice_api_secret}}`, so the ElevenLabs system environment variable remains the source of truth for auth.
 
 ## Tool Creation Options
 

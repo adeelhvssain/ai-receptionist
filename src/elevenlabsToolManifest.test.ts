@@ -20,7 +20,7 @@ describe("ElevenLabs tool manifest", () => {
       expect(tool.tool_config.type).toBe("webhook");
       expect(tool.tool_config.api_schema.url).toMatch(/^{{APP_BASE_URL}}\/api\/voice\//);
       expect(tool.tool_config.api_schema.request_headers.Authorization).toBe(
-        "Bearer {{secret__voice_api_secret}}",
+        "Bearer {{system__env_voice_api_secret}}",
       );
     }
   });

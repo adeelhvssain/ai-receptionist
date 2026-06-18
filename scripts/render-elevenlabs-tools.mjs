@@ -101,8 +101,8 @@ function validateRenderedManifest(renderedManifest, normalizedBaseUrl) {
       throw new Error(`Unresolved placeholder in URL for ${toolConfig.name}: ${url}`);
     }
 
-    if (apiSchema.request_headers?.Authorization !== "Bearer {{secret__voice_api_secret}}") {
-      throw new Error(`Missing ElevenLabs secret bearer auth for ${toolConfig.name}.`);
+    if (apiSchema.request_headers?.Authorization !== "Bearer {{system__env_voice_api_secret}}") {
+      throw new Error(`Missing ElevenLabs system environment bearer auth for ${toolConfig.name}.`);
     }
   }
 
