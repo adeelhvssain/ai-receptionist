@@ -4,7 +4,7 @@
   "auth": {
     "type": "bearer",
     "header": "Authorization",
-    "value": "Bearer {{secret__voice_api_secret}}",
+    "value": "Bearer {{system__env_voice_api_secret}}",
     "appEnvironmentVariable": "VOICE_API_SECRET"
   },
   "tools": [
@@ -25,7 +25,7 @@
             "required": []
           },
           "request_headers": {
-            "Authorization": "Bearer {{secret__voice_api_secret}}"
+            "Authorization": "Bearer {{system__env_voice_api_secret}}"
           },
           "request_body_schema": {
             "type": "object",
@@ -52,7 +52,7 @@
             "required": []
           },
           "request_headers": {
-            "Authorization": "Bearer {{secret__voice_api_secret}}",
+            "Authorization": "Bearer {{system__env_voice_api_secret}}",
             "Content-Type": "application/json"
           },
           "request_body_schema": {
@@ -98,7 +98,7 @@
             "required": []
           },
           "request_headers": {
-            "Authorization": "Bearer {{secret__voice_api_secret}}",
+            "Authorization": "Bearer {{system__env_voice_api_secret}}",
             "Content-Type": "application/json"
           },
           "request_body_schema": {
@@ -148,7 +148,7 @@
             "required": []
           },
           "request_headers": {
-            "Authorization": "Bearer {{secret__voice_api_secret}}",
+            "Authorization": "Bearer {{system__env_voice_api_secret}}",
             "Content-Type": "application/json"
           },
           "request_body_schema": {
@@ -190,7 +190,7 @@
             "required": []
           },
           "request_headers": {
-            "Authorization": "Bearer {{secret__voice_api_secret}}",
+            "Authorization": "Bearer {{system__env_voice_api_secret}}",
             "Content-Type": "application/json"
           },
           "request_body_schema": {
@@ -236,7 +236,7 @@
             "required": []
           },
           "request_headers": {
-            "Authorization": "Bearer {{secret__voice_api_secret}}",
+            "Authorization": "Bearer {{system__env_voice_api_secret}}",
             "Content-Type": "application/json"
           },
           "request_body_schema": {
@@ -270,7 +270,7 @@
             "required": []
           },
           "request_headers": {
-            "Authorization": "Bearer {{secret__voice_api_secret}}",
+            "Authorization": "Bearer {{system__env_voice_api_secret}}",
             "Content-Type": "application/json"
           },
           "request_body_schema": {
