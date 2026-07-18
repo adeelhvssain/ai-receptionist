@@ -53,7 +53,7 @@ If the Twilio callback check fails with `503`, `TWILIO_AUTH_TOKEN` is not config
 
 1. Configure tools using `docs/elevenlabs/tool-manifest.json`.
 2. Use `docs/elevenlabs/agent-system-prompt.md` as the agent system prompt.
-3. Create an ElevenLabs dynamic variable with label/name `voice_api_secret`, type `String`, production value equal to `VOICE_API_SECRET`, and reference `{{system__env_voice_api_secret}}`.
+3. Create an ElevenLabs dynamic variable with label/name `voice_api_secret`, type `String`, production value equal to `VOICE_API_SECRET`, and use it in tool headers as `X-Voice-Api-Secret: { "env_var_label": "voice_api_secret" }`.
 4. Generate production-ready tool config:
 
 ```bash

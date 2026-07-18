@@ -2,9 +2,11 @@
   "version": 1,
   "baseUrlVariable": "APP_BASE_URL",
   "auth": {
-    "type": "bearer",
-    "header": "Authorization",
-    "value": "Bearer {{system__env_voice_api_secret}}",
+    "type": "environment_variable_header",
+    "header": "X-Voice-Api-Secret",
+    "value": {
+      "env_var_label": "voice_api_secret"
+    },
     "appEnvironmentVariable": "VOICE_API_SECRET"
   },
   "tools": [
@@ -25,7 +27,9 @@
             "required": []
           },
           "request_headers": {
-            "Authorization": "Bearer {{system__env_voice_api_secret}}"
+            "X-Voice-Api-Secret": {
+              "env_var_label": "voice_api_secret"
+            }
           },
           "request_body_schema": {
             "type": "object",
@@ -52,8 +56,10 @@
             "required": []
           },
           "request_headers": {
-            "Authorization": "Bearer {{system__env_voice_api_secret}}",
-            "Content-Type": "application/json"
+            "Content-Type": "application/json",
+            "X-Voice-Api-Secret": {
+              "env_var_label": "voice_api_secret"
+            }
           },
           "request_body_schema": {
             "type": "object",
@@ -98,8 +104,10 @@
             "required": []
           },
           "request_headers": {
-            "Authorization": "Bearer {{system__env_voice_api_secret}}",
-            "Content-Type": "application/json"
+            "Content-Type": "application/json",
+            "X-Voice-Api-Secret": {
+              "env_var_label": "voice_api_secret"
+            }
           },
           "request_body_schema": {
             "type": "object",
@@ -148,8 +156,10 @@
             "required": []
           },
           "request_headers": {
-            "Authorization": "Bearer {{system__env_voice_api_secret}}",
-            "Content-Type": "application/json"
+            "Content-Type": "application/json",
+            "X-Voice-Api-Secret": {
+              "env_var_label": "voice_api_secret"
+            }
           },
           "request_body_schema": {
             "type": "object",
@@ -190,8 +200,10 @@
             "required": []
           },
           "request_headers": {
-            "Authorization": "Bearer {{system__env_voice_api_secret}}",
-            "Content-Type": "application/json"
+            "Content-Type": "application/json",
+            "X-Voice-Api-Secret": {
+              "env_var_label": "voice_api_secret"
+            }
           },
           "request_body_schema": {
             "type": "object",
@@ -236,8 +248,10 @@
             "required": []
           },
           "request_headers": {
-            "Authorization": "Bearer {{system__env_voice_api_secret}}",
-            "Content-Type": "application/json"
+            "Content-Type": "application/json",
+            "X-Voice-Api-Secret": {
+              "env_var_label": "voice_api_secret"
+            }
           },
           "request_body_schema": {
             "type": "object",
@@ -270,8 +284,10 @@
             "required": []
           },
           "request_headers": {
-            "Authorization": "Bearer {{system__env_voice_api_secret}}",
-            "Content-Type": "application/json"
+            "Content-Type": "application/json",
+            "X-Voice-Api-Secret": {
+              "env_var_label": "voice_api_secret"
+            }
           },
           "request_body_schema": {
             "type": "object",
