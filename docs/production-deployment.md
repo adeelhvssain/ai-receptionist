@@ -52,6 +52,10 @@ TWILIO_FROM_NUMBER=
 TWILIO_SMS_ENABLED=false
 TWILIO_WEBHOOK_BASE_URL=
 VOICE_API_SECRET=
+BOOKING_VERIFICATION_SECRET=
+BOOKING_VERIFICATION_CODE_TTL_SECONDS=300
+BOOKING_VERIFICATION_TOKEN_TTL_SECONDS=600
+BOOKING_VERIFICATION_MAX_ATTEMPTS=5
 MONITORING_API_SECRET=
 MONITORING_PENDING_APPROVAL_ALERT_THRESHOLD=5
 MONITORING_QUEUED_SMS_MAX_AGE_MINUTES=15
@@ -69,7 +73,9 @@ RATE_LIMIT_TWILIO_CALLBACKS_WINDOW_SECONDS=60
 
 Keep `TWILIO_SMS_ENABLED=false` until the Twilio number is verified and you are ready for real customer messages. With the flag disabled, queued SMS records remain in the database and dispatch sends nothing.
 
-Set `VOICE_API_SECRET` before connecting ElevenLabs tools. Configure ElevenLabs to send `Authorization: Bearer <VOICE_API_SECRET>` with every `/api/voice/*` request.
+Set `VOICE_API_SECRET` before connecting ElevenLabs tools. Configure ElevenLabs to send it through the `X-Voice-Api-Secret` environment-variable header defined in the tool manifest.
+
+Set `BOOKING_VERIFICATION_SECRET` to a separate long random value. Amendments and cancellations require Twilio SMS to be enabled so the backend can send short-lived verification codes directly to the number stored on the booking.
 
 Set `MONITORING_API_SECRET` before connecting uptime tooling. Configure the monitor to call `/api/monitoring/summary` with `Authorization: Bearer <MONITORING_API_SECRET>`; the response exposes aggregate counts and alert signals without customer names or phone numbers.
 

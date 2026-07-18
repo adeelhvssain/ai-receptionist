@@ -89,12 +89,13 @@ describe("findVoiceBookings", () => {
       },
     ]);
     expect(response.lookup.matchCount).toBe(1);
+    expect(response.lookup.maskedPhoneNumber).toBe("ending 0000");
+    expect(response.lookup).not.toHaveProperty("phoneNumber");
     expect(response.bookings[0]).toMatchObject({
-      id: "booking_123",
-      customer: {
-        phoneNumber: "+447700900000",
-      },
+      bookingId: "booking_123",
+      startsAt: "2026-06-08T18:30:00.000Z",
     });
+    expect(response.bookings[0]).not.toHaveProperty("customer");
   });
 
   it("supports open-ended lookup with a custom limit", async () => {

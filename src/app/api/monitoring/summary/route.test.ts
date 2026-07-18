@@ -69,6 +69,10 @@ describe("GET /api/monitoring/summary", () => {
             configured: false,
             required: false,
           },
+          bookingVerification: {
+            configured: false,
+            required: false,
+          },
           voiceTools: {
             configured: false,
             required: false,

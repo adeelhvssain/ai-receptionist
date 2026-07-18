@@ -30,6 +30,10 @@ describe("getRuntimeReadiness", () => {
           configured: false,
           required: false,
         },
+        bookingVerification: {
+          configured: false,
+          required: false,
+        },
         voiceTools: {
           configured: false,
           required: false,
@@ -40,6 +44,41 @@ describe("getRuntimeReadiness", () => {
         },
         elevenLabs: {
           configured: false,
+          required: false,
+        },
+      },
+    });
+  });
+
+  it("only marks booking verification configured with its secret and enabled Twilio SMS", () => {
+    const baseEnvironment = {
+      DATABASE_URL: "postgresql://example",
+      ADMIN_USERNAME: "admin",
+      ADMIN_PASSWORD: "password",
+      ADMIN_AUTH_SECRET: "secret",
+      TWILIO_ACCOUNT_SID: "AC123",
+      TWILIO_AUTH_TOKEN: "auth-token",
+      TWILIO_FROM_NUMBER: "+15550000000",
+      TWILIO_SMS_ENABLED: "true",
+    };
+
+    expect(getRuntimeReadiness(baseEnvironment)).toMatchObject({
+      checks: {
+        bookingVerification: {
+          configured: false,
+          required: false,
+        },
+      },
+    });
+    expect(
+      getRuntimeReadiness({
+        ...baseEnvironment,
+        BOOKING_VERIFICATION_SECRET: "verification-secret",
+      }),
+    ).toMatchObject({
+      checks: {
+        bookingVerification: {
+          configured: true,
           required: false,
         },
       },

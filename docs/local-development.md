@@ -31,7 +31,10 @@ Set a local voice tool secret before testing `/api/voice/*` routes:
 
 ```env
 VOICE_API_SECRET=local_voice_secret
+BOOKING_VERIFICATION_SECRET=local_booking_verification_secret
 ```
+
+OTP amendment/cancellation tests that send real messages additionally require `TWILIO_SMS_ENABLED=true`, `TWILIO_ACCOUNT_SID`, `TWILIO_AUTH_TOKEN`, and `TWILIO_FROM_NUMBER`. Keep SMS disabled for normal local tests; unit tests use an in-memory sender.
 
 ## PostgreSQL
 

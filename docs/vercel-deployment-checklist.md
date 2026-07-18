@@ -36,6 +36,10 @@ BOOKING_REQUIRE_UK_MOTHERS_DAY=
 BOOKING_REQUIRE_UK_FATHERS_DAY=
 BUSINESS_FAQS_JSON=
 VOICE_API_SECRET=
+BOOKING_VERIFICATION_SECRET=
+BOOKING_VERIFICATION_CODE_TTL_SECONDS=300
+BOOKING_VERIFICATION_TOKEN_TTL_SECONDS=600
+BOOKING_VERIFICATION_MAX_ATTEMPTS=5
 MONITORING_API_SECRET=
 MONITORING_PENDING_APPROVAL_ALERT_THRESHOLD=5
 MONITORING_QUEUED_SMS_MAX_AGE_MINUTES=15
@@ -107,10 +111,12 @@ The smoke test checks:
 - Create a small confirmed booking.
 - Create a large pending-approval booking.
 - Approve, decline, edit, and cancel test bookings.
-- Confirm SMS records are queued, but not sent while `TWILIO_SMS_ENABLED=false`.
+- Confirm booking creation SMS records are queued, but not sent while `TWILIO_SMS_ENABLED=false`.
+- Before testing amendments or cancellations, enable Twilio SMS and confirm a verification code reaches a controlled test number.
 - Confirm the ElevenLabs tool manifest base URL matches the production URL.
 - Confirm Twilio callback URL is set to `/api/twilio/status-callback` before live routing.
 - Run `npm run live-routing:check` before connecting Twilio to ElevenLabs.
+- Confirm `/api/health` reports `checks.bookingVerification.configured` as `true`.
 
 ## 7. Release Safety
 
