@@ -24,7 +24,8 @@ The app should also stay business-configurable. Purple Olive is the first tenant
 
 - ElevenLabs Conversational AI handles speech, intent, and conversation.
 - Twilio provides the restaurant phone number, incoming call routing, caller metadata, and SMS.
-- Caller ID metadata can provide the inbound phone number, but the AI should confirm the preferred contact number for bookings.
+- ElevenLabs' native Twilio integration assigns the purchased inbound number to the configured agent and supports human transfer.
+- `{{system__caller_id}}` can suggest the inbound phone number, but the AI confirms the preferred contact number and never treats caller ID as identity verification.
 
 ### Backend API
 
@@ -112,6 +113,8 @@ Monitoring summaries are available from `/api/monitoring/summary` with a separat
 
 ElevenLabs setup assets live in `docs/elevenlabs`: the tool manifest describes the server/webhook tools, and the starter system prompt documents how the agent should orchestrate them.
 
+The phone provisioning CLI performs a read-only remote assignment check by default. Its explicit apply mode imports a purchased Twilio number into ElevenLabs when needed and assigns the configured agent/environment without logging credentials or full phone numbers.
+
 Capacity checks are enforced in the booking create and amend use cases. The app loads active bookings for the requested business date, counts overlapping confirmed, pending-approval, and needs-follow-up bookings within the configured table duration, and marks the request as pending approval when the projected party size exceeds approximate capacity.
 
 ## Booking Statuses
@@ -142,5 +145,7 @@ Examples:
 ## Important Integration Notes
 
 - ElevenLabs currently supports connecting Twilio phone numbers for inbound and outbound calls.
+- Inbound calls require a number purchased in the Twilio account; verified caller IDs are outbound-only.
+- Human transfer is performed by ElevenLabs' `transfer_to_number` system tool after the app's `escalate_call` tool confirms that transfer is appropriate.
 - Twilio incoming voice webhooks include call metadata and can route calls to an application.
 - ElevenLabs/Twilio call metadata can include caller ID-style information, but the booking flow should still confirm the best contact number before sending SMS.

@@ -63,7 +63,9 @@ export function getRuntimeReadiness(env: RuntimeReadinessEnv = process.env): Run
       required: false,
     },
     elevenLabs: {
-      configured: Boolean(env.ELEVENLABS_API_KEY),
+      configured: Boolean(
+        env.ELEVENLABS_AGENT_ID && (env.TWILIO_VOICE_NUMBER || env.TWILIO_FROM_NUMBER),
+      ),
       required: false,
     },
   };

@@ -12,7 +12,53 @@ This folder contains the repeatable setup assets for connecting an ElevenLabs ag
 - The app is deployed over HTTPS.
 - `VOICE_API_SECRET` is set in the app environment.
 - `OWNER_PHONE_NUMBER` is set if live owner transfer/escalation should be available.
+- A paid Twilio account contains a purchased voice-capable number.
+- `ELEVENLABS_API_KEY`, `ELEVENLABS_AGENT_ID`, and the Twilio credentials are available locally for phone provisioning.
 - An ElevenLabs agent exists in the ElevenLabs dashboard.
+
+## Twilio Number Provisioning
+
+Use a temporary Twilio number for the first pilot. Set these locally without committing them:
+
+```env
+TWILIO_ACCOUNT_SID=
+TWILIO_AUTH_TOKEN=
+TWILIO_VOICE_NUMBER=+44...
+ELEVENLABS_API_KEY=
+ELEVENLABS_AGENT_ID=
+ELEVENLABS_ENVIRONMENT=production
+ELEVENLABS_PHONE_LABEL="Business Reception"
+```
+
+`TWILIO_VOICE_NUMBER` is the inbound number. It may be the same as `TWILIO_FROM_NUMBER`, which remains the SMS sender configuration.
+
+Check the current remote assignment without changing anything:
+
+```bash
+npm run elevenlabs:phone:check
+```
+
+Import the Twilio number when missing and assign it to the configured agent:
+
+```bash
+npm run elevenlabs:phone:configure
+```
+
+The configure command is intentionally explicit because importing a number allows ElevenLabs to update its Twilio voice routing. It masks phone numbers in output and never prints API keys or Twilio tokens.
+
+## Caller ID
+
+ElevenLabs provides `{{system__caller_id}}` automatically for voice calls. The prompt uses it only as a suggested contact number and still asks the caller to confirm it. Matching caller ID never replaces SMS verification for amendments or cancellations.
+
+## Human Transfer
+
+Add ElevenLabs' `Transfer to Human` system tool to the agent. Configure a phone-number rule using `OWNER_PHONE_NUMBER` in E.164 format with this condition:
+
+```text
+Transfer when the caller has a complaint, asks for a person, has a large-party request, repeatedly fails verification, or the receptionist cannot confidently handle the request.
+```
+
+Use the native Twilio integration so conference transfers and warm transfer messages are supported. Keep the existing `escalate_call` webhook tool attached: it decides whether transfer is appropriate and provides the configured destination, while the system transfer tool performs the real call transfer.
 
 ## Environment Variable
 
@@ -118,4 +164,5 @@ After the app is deployed and tools are configured:
 - Keep `VOICE_API_SECRET` private and rotate it if exposed.
 - Booking amendments and cancellations require `TWILIO_SMS_ENABLED=true` with valid Twilio SMS credentials.
 - Do not route the real restaurant phone number until staging calls pass.
+- A verified Twilio caller ID supports outbound calls only; inbound calling requires a number purchased in the Twilio account.
 - The backend remains the source of truth; ElevenLabs should only call tools.

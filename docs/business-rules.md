@@ -29,7 +29,7 @@ The AI must collect:
 - Party size
 - Customer phone number
 
-The caller phone number should be captured from Twilio/ElevenLabs call metadata where available, but the AI should still confirm the best contact number for SMS and booking lookup.
+The caller phone number should be captured from Twilio/ElevenLabs call metadata where available, but the AI should still confirm the best contact number for SMS and booking lookup. Caller ID is never sufficient identity verification for changing a booking.
 
 ## Default Table Duration
 
