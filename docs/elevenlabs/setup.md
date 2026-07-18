@@ -34,8 +34,8 @@ The ElevenLabs dashboard should show this reference for the variable:
 
 The manifest uses this header on every tool request:
 
-```text
-Authorization: Bearer {{system__env_voice_api_secret}}
+```json
+"X-Voice-Api-Secret": { "env_var_label": "voice_api_secret" }
 ```
 
 Treat this value as sensitive. If it is exposed, rotate `VOICE_API_SECRET` in Vercel, redeploy, then update the ElevenLabs variable to the new value.
@@ -64,7 +64,7 @@ ELEVENLABS_TOOLS_OUTPUT="/tmp/elevenlabs-tools.json" \
 npm --silent run elevenlabs:render-tools
 ```
 
-The rendered file still keeps `Authorization: Bearer {{system__env_voice_api_secret}}`, so the ElevenLabs system environment variable remains the source of truth for auth.
+The rendered file still keeps `X-Voice-Api-Secret` pointing at `voice_api_secret`, so the ElevenLabs environment variable remains the source of truth for auth.
 
 ## Tool Creation Options
 

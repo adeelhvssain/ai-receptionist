@@ -25,7 +25,17 @@ describe("isVoiceToolRequestAuthorized", () => {
     expect(isVoiceToolRequestAuthorized(request, { apiSecret: "secret" })).toBe(true);
   });
 
-  it("rejects missing or incorrect bearer tokens", () => {
+  it("accepts matching voice secret headers", () => {
+    const request = new Request("http://localhost/api/voice/context", {
+      headers: {
+        "x-voice-api-secret": "secret",
+      },
+    });
+
+    expect(isVoiceToolRequestAuthorized(request, { apiSecret: "secret" })).toBe(true);
+  });
+
+  it("rejects missing or incorrect voice secrets", () => {
     expect(
       isVoiceToolRequestAuthorized(new Request("http://localhost/api/voice/context"), {
         apiSecret: "secret",
@@ -36,6 +46,16 @@ describe("isVoiceToolRequestAuthorized", () => {
         new Request("http://localhost/api/voice/context", {
           headers: {
             authorization: "Bearer wrong",
+          },
+        }),
+        { apiSecret: "secret" },
+      ),
+    ).toBe(false);
+    expect(
+      isVoiceToolRequestAuthorized(
+        new Request("http://localhost/api/voice/context", {
+          headers: {
+            "x-voice-api-secret": "wrong",
           },
         }),
         { apiSecret: "secret" },

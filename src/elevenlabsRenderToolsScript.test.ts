@@ -23,9 +23,9 @@ describe("render-elevenlabs-tools script", () => {
 
     for (const tool of manifest.tools) {
       expect(tool.tool_config.api_schema.url).not.toContain("{{APP_BASE_URL}}");
-      expect(tool.tool_config.api_schema.request_headers.Authorization).toBe(
-        "Bearer {{system__env_voice_api_secret}}",
-      );
+      expect(tool.tool_config.api_schema.request_headers["X-Voice-Api-Secret"]).toEqual({
+        env_var_label: "voice_api_secret",
+      });
     }
   });
 

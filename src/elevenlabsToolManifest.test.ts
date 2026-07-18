@@ -19,9 +19,9 @@ describe("ElevenLabs tool manifest", () => {
     for (const tool of manifest.tools) {
       expect(tool.tool_config.type).toBe("webhook");
       expect(tool.tool_config.api_schema.url).toMatch(/^{{APP_BASE_URL}}\/api\/voice\//);
-      expect(tool.tool_config.api_schema.request_headers.Authorization).toBe(
-        "Bearer {{system__env_voice_api_secret}}",
-      );
+      expect(tool.tool_config.api_schema.request_headers["X-Voice-Api-Secret"]).toEqual({
+        env_var_label: "voice_api_secret",
+      });
     }
   });
 

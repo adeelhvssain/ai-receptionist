@@ -18,13 +18,18 @@ export function getVoiceAuthConfigFromEnv(env: VoiceAuthEnv = process.env): Voic
 
 export function isVoiceToolRequestAuthorized(request: Request, config: VoiceAuthConfig): boolean {
   const authorizationHeader = request.headers.get("authorization");
+  const voiceSecretHeader = request.headers.get("x-voice-api-secret");
   const bearerPrefix = "Bearer ";
 
-  if (!authorizationHeader?.startsWith(bearerPrefix)) {
-    return false;
+  if (voiceSecretHeader && constantTimeEqual(voiceSecretHeader, config.apiSecret)) {
+    return true;
   }
 
-  return constantTimeEqual(authorizationHeader.slice(bearerPrefix.length), config.apiSecret);
+  if (authorizationHeader?.startsWith(bearerPrefix)) {
+    return constantTimeEqual(authorizationHeader.slice(bearerPrefix.length), config.apiSecret);
+  }
+
+  return false;
 }
 
 function constantTimeEqual(left: string, right: string): boolean {
