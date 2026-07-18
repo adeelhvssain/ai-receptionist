@@ -29,7 +29,7 @@
     "vercel-build": "npm run db:generate && npm run build"
   },
   "dependencies": {
-    "@prisma/client": "^6.19.3",
+    "@prisma/client": "^7.8.0",
     "next": "latest",
     "react": "latest",
     "react-dom": "latest",
