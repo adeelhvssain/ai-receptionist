@@ -25,7 +25,11 @@ const checks = [
     validate: async (response) => {
       const payload = await response.json();
 
-      return response.status === 200 && payload.status === "ok";
+      return (
+        response.status === 200 &&
+        payload.status === "ok" &&
+        payload.checks?.bookingVerification?.configured === true
+      );
     },
   },
   {

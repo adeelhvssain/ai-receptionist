@@ -46,56 +46,88 @@ enum AdminAuditAction {
   booking_cancelled
 }
 
+enum BookingVerificationPurpose {
+  amend
+  cancel
+}
+
 model Customer {
-  id          String    @id @default(cuid())
+  id          String       @id @default(cuid())
   businessId  String
-  business    Business  @relation(fields: [businessId], references: [id])
+  business    Business     @relation(fields: [businessId], references: [id])
   name        String
   phoneNumber String
   bookings    Booking[]
   smsMessages SmsMessage[]
-  createdAt   DateTime  @default(now())
-  updatedAt   DateTime  @updatedAt
+  createdAt   DateTime     @default(now())
+  updatedAt   DateTime     @updatedAt
 
   @@unique([businessId, phoneNumber])
   @@index([businessId])
 }
 
 model Business {
-  id          String     @id
-  name        String
-  address     String
-  phoneNumber String?
-  timeZone    String
-  customers   Customer[]
-  bookings    Booking[]
-  smsMessages SmsMessage[]
-  callLogs    CallLog[]
-  auditLogs   AdminAuditLog[]
-  createdAt   DateTime   @default(now())
-  updatedAt   DateTime   @updatedAt
+  id                   String                @id
+  name                 String
+  address              String
+  phoneNumber          String?
+  timeZone             String
+  customers            Customer[]
+  bookings             Booking[]
+  smsMessages          SmsMessage[]
+  callLogs             CallLog[]
+  auditLogs            AdminAuditLog[]
+  bookingVerifications BookingVerification[]
+  createdAt            DateTime              @default(now())
+  updatedAt            DateTime              @updatedAt
 }
 
 model Booking {
-  id              String           @id @default(cuid())
+  id              String                @id @default(cuid())
   businessId      String
-  business        Business         @relation(fields: [businessId], references: [id])
+  business        Business              @relation(fields: [businessId], references: [id])
   customerId      String
-  customer        Customer         @relation(fields: [customerId], references: [id])
+  customer        Customer              @relation(fields: [customerId], references: [id])
   startsAt        DateTime
   businessDate    String
   partySize       Int
-  status          BookingStatus    @default(pending_approval)
+  status          BookingStatus         @default(pending_approval)
   approvalReasons ApprovalReason[]
   notes           String?
   smsMessages     SmsMessage[]
-  createdAt       DateTime         @default(now())
-  updatedAt       DateTime         @updatedAt
+  verifications   BookingVerification[]
+  createdAt       DateTime              @default(now())
+  updatedAt       DateTime              @updatedAt
 
   @@index([businessId])
   @@index([businessId, businessDate])
   @@index([startsAt])
   @@index([status])
+}
+
+model BookingVerification {
+  id             String                     @id @default(cuid())
+  businessId     String
+  business       Business                   @relation(fields: [businessId], references: [id])
+  bookingId      String
+  booking        Booking                    @relation(fields: [bookingId], references: [id])
+  purpose        BookingVerificationPurpose
+  phoneNumber    String
+  codeHash       String
+  codeSalt       String
+  expiresAt      DateTime
+  attempts       Int                        @default(0)
+  maxAttempts    Int                        @default(5)
+  verifiedAt     DateTime?
+  tokenHash      String?                    @unique
+  tokenExpiresAt DateTime?
+  consumedAt     DateTime?
+  createdAt      DateTime                   @default(now())
+  updatedAt      DateTime                   @updatedAt
+
+  @@index([businessId, bookingId])
+  @@index([bookingId, purpose])
+  @@index([expiresAt])
 }
 
 model SmsMessage {

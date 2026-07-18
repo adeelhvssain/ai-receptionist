@@ -86,12 +86,17 @@ Initial entities:
 - `Customer`
 - `CallLog`
 - `SmsMessage`
+- `BookingVerification`
 - `ApprovalRequest`
 - `RestaurantRule`
 
 SMS notifications are first persisted as queued `SmsMessage` records. Dispatch is explicit and requires `TWILIO_SMS_ENABLED=true`; successful sends store provider message IDs and failures are marked without losing booking state.
 
-Voice tool endpoints are protected with a shared `VOICE_API_SECRET` bearer token. ElevenLabs should call these endpoints rather than receiving direct database access.
+Booking verification codes are sent directly through Twilio during an active call rather than through the queued booking notification pipeline. Only a keyed code hash, random salt, expiry, attempt count, and one-use token hash are persisted; plaintext verification codes and tokens are never stored.
+
+Voice tool endpoints are protected with a shared `VOICE_API_SECRET` supplied through the `X-Voice-Api-Secret` tool header. ElevenLabs should call these endpoints rather than receiving direct database access.
+
+Voice amendments and cancellations require a short-lived verification token scoped to the booking and intended action. Tokens are consumed atomically before mutation and cannot be reused for another booking or action.
 
 Twilio call status callbacks are verified with `X-Twilio-Signature` and persisted as `CallLog` records for operational visibility before live phone routing.
 

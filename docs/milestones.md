@@ -38,6 +38,8 @@
 - Add ElevenLabs tool manifest and receptionist prompt.
 - Configure ElevenLabs agent prompts and tools.
 - Connect tools to backend API endpoints.
+- Add SMS OTP verification for voice amendments and cancellations.
+- Hide internal booking IDs, challenge IDs, tokens, and customer contact data from spoken responses.
 - Test standard booking, approval booking, FAQ, cancellation, amendment, and escalation flows.
 
 ## Phase 5: Twilio Phone Routing

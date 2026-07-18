@@ -96,9 +96,11 @@ Use the individual `tool_config` objects from the rendered manifest as the reque
 2. `check_booking`
 3. `create_booking`
 4. `find_bookings`
-5. `amend_booking`
-6. `cancel_booking`
-7. `escalate_call`
+5. `request_booking_verification`
+6. `verify_booking`
+7. `amend_booking`
+8. `cancel_booking`
+9. `escalate_call`
 
 ## Smoke Test Script
 
@@ -107,13 +109,13 @@ After the app is deployed and tools are configured:
 1. Ask: “Where are you and do you have parking?” The agent should answer from business context.
 2. Ask to book a table for 4 during opening hours. It should create a confirmed booking.
 3. Ask to book for 9 people. It should create a pending approval booking, not promise confirmation.
-4. Ask to change an existing booking. It should verify the phone number, find the booking, then amend it.
-5. Ask to cancel an existing booking. It should verify the phone number, find the booking, then cancel it.
+4. Ask to change an existing booking. It should find the booking, send an SMS code, verify the code, then amend it without speaking internal IDs or tokens.
+5. Ask to cancel an existing booking. It should require a fresh cancellation-scoped SMS verification before cancelling it.
 6. Make a complaint. It should escalate rather than trying to resolve sensitive issues itself.
 
 ## Important Notes
 
 - Keep `VOICE_API_SECRET` private and rotate it if exposed.
-- Keep `TWILIO_SMS_ENABLED=false` until SMS has been tested safely.
+- Booking amendments and cancellations require `TWILIO_SMS_ENABLED=true` with valid Twilio SMS credentials.
 - Do not route the real restaurant phone number until staging calls pass.
 - The backend remains the source of truth; ElevenLabs should only call tools.

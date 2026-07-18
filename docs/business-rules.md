@@ -72,12 +72,17 @@ Bookings require owner approval when any of these are true:
 
 ## Cancellations and Amendments
 
-Supported for standard bookings when the caller can verify enough details:
+Supported for active standard bookings only after SMS verification:
 
-- Caller phone number matches booking phone number, or
-- Caller provides matching name plus booking date/time.
+- The caller provides the booking phone number so the AI can locate candidate bookings.
+- The backend sends a six-digit code to the phone number already stored on the selected booking.
+- The code expires after five minutes and locks after five incorrect attempts by default.
+- Successful verification issues a short-lived, one-use token scoped to the selected booking and either amendment or cancellation.
+- Amendment and cancellation endpoints reject missing, expired, reused, wrong-booking, or wrong-purpose tokens.
+- If SMS verification is unavailable or fails, the request must be escalated to the owner.
+- Large-party bookings cannot be amended or cancelled through self-service verification and must be escalated.
 
-Large-party and special-event bookings should require approval for amendments.
+Special-event bookings should require approval for amendments.
 
 ## Escalation Rules
 

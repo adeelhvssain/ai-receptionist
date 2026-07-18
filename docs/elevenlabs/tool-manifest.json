@@ -143,7 +143,7 @@
       "tool_config": {
         "type": "webhook",
         "name": "find_bookings",
-        "description": "Find active bookings for a verified caller phone number before amending or cancelling.",
+        "description": "Find active bookings using a caller-provided contact number before SMS verification for amending or cancelling.",
         "response_timeout_secs": 10,
         "tool_error_handling_mode": "auto",
         "api_schema": {
@@ -186,8 +186,89 @@
     {
       "tool_config": {
         "type": "webhook",
+        "name": "request_booking_verification",
+        "description": "Send a six-digit verification code to the phone number stored on a booking before amending or cancelling it.",
+        "response_timeout_secs": 15,
+        "tool_error_handling_mode": "auto",
+        "api_schema": {
+          "url": "{{APP_BASE_URL}}/api/voice/request-booking-verification",
+          "method": "POST",
+          "path_params_schema": {},
+          "query_params_schema": {
+            "type": "object",
+            "properties": {},
+            "required": []
+          },
+          "request_headers": {
+            "Content-Type": "application/json",
+            "X-Voice-Api-Secret": {
+              "env_var_label": "voice_api_secret"
+            }
+          },
+          "request_body_schema": {
+            "type": "object",
+            "description": "Booking and intended action to verify.",
+            "required": ["bookingId", "purpose"],
+            "properties": {
+              "bookingId": {
+                "type": "string",
+                "description": "Internal booking ID returned by find_bookings. Never read this value aloud."
+              },
+              "purpose": {
+                "type": "string",
+                "enum": ["amend", "cancel"],
+                "description": "Action the caller wants to perform after verification."
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "tool_config": {
+        "type": "webhook",
+        "name": "verify_booking",
+        "description": "Verify the six-digit SMS code and receive a short-lived one-use token for the selected booking action.",
+        "response_timeout_secs": 10,
+        "tool_error_handling_mode": "auto",
+        "api_schema": {
+          "url": "{{APP_BASE_URL}}/api/voice/verify-booking",
+          "method": "POST",
+          "path_params_schema": {},
+          "query_params_schema": {
+            "type": "object",
+            "properties": {},
+            "required": []
+          },
+          "request_headers": {
+            "Content-Type": "application/json",
+            "X-Voice-Api-Secret": {
+              "env_var_label": "voice_api_secret"
+            }
+          },
+          "request_body_schema": {
+            "type": "object",
+            "description": "Verification challenge and six-digit code read by the caller.",
+            "required": ["challengeId", "code"],
+            "properties": {
+              "challengeId": {
+                "type": "string",
+                "description": "Internal challenge ID returned by request_booking_verification. Never read this value aloud."
+              },
+              "code": {
+                "type": "string",
+                "description": "Six-digit code the caller received by SMS."
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "tool_config": {
+        "type": "webhook",
         "name": "amend_booking",
-        "description": "Amend an active booking after finding it by verified phone number and confirming the new details.",
+        "description": "Amend an active booking using a valid one-use verification token after SMS verification.",
         "response_timeout_secs": 15,
         "tool_error_handling_mode": "auto",
         "api_schema": {
@@ -208,11 +289,15 @@
           "request_body_schema": {
             "type": "object",
             "description": "New booking details for an existing active booking.",
-            "required": ["bookingId", "startsAt", "partySize"],
+            "required": ["bookingId", "verificationToken", "startsAt", "partySize"],
             "properties": {
               "bookingId": {
                 "type": "string",
-                "description": "Booking ID returned by find_bookings."
+                "description": "Internal booking ID returned by find_bookings. Never read this value aloud."
+              },
+              "verificationToken": {
+                "type": "string",
+                "description": "Internal one-use token returned by verify_booking. Never read this value aloud."
               },
               "startsAt": {
                 "type": "string",
@@ -235,7 +320,7 @@
       "tool_config": {
         "type": "webhook",
         "name": "cancel_booking",
-        "description": "Cancel an active booking after finding it by verified phone number and confirming cancellation intent.",
+        "description": "Cancel an active booking using a valid one-use verification token after SMS verification.",
         "response_timeout_secs": 10,
         "tool_error_handling_mode": "auto",
         "api_schema": {
@@ -256,11 +341,15 @@
           "request_body_schema": {
             "type": "object",
             "description": "Booking cancellation request.",
-            "required": ["bookingId"],
+            "required": ["bookingId", "verificationToken"],
             "properties": {
               "bookingId": {
                 "type": "string",
-                "description": "Booking ID returned by find_bookings."
+                "description": "Internal booking ID returned by find_bookings. Never read this value aloud."
+              },
+              "verificationToken": {
+                "type": "string",
+                "description": "Internal one-use token returned by verify_booking. Never read this value aloud."
               }
             }
           }

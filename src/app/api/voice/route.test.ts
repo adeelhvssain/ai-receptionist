@@ -5,6 +5,7 @@ import { BookingAmendmentError } from "@/server/bookings/amendBooking";
 import { BookingCancellationError } from "@/server/bookings/cancelBooking";
 import { BookingCreationError } from "@/server/bookings/createBooking";
 import { resetRateLimitBucketsForTests } from "@/server/rateLimit";
+import { BookingVerificationError } from "@/server/voice/bookingVerification";
 import {
   amendVoiceBooking,
   cancelVoiceBooking,
@@ -12,6 +13,8 @@ import {
   createVoiceBooking,
   escalateVoiceCall,
   findVoiceBookings,
+  requestVoiceBookingVerification,
+  verifyVoiceBooking,
 } from "@/server/voice/voiceTools";
 
 import { POST as amendBooking } from "./amend-booking/route";
@@ -21,6 +24,8 @@ import { GET as getContext } from "./context/route";
 import { POST as createBooking } from "./create-booking/route";
 import { POST as escalate } from "./escalate/route";
 import { POST as findBookings } from "./find-bookings/route";
+import { POST as requestBookingVerification } from "./request-booking-verification/route";
+import { POST as verifyBooking } from "./verify-booking/route";
 
 vi.mock("@/server/voice/voiceTools", async (importOriginal) => {
   const original = await importOriginal<typeof import("@/server/voice/voiceTools")>();
@@ -33,6 +38,8 @@ vi.mock("@/server/voice/voiceTools", async (importOriginal) => {
     createVoiceBooking: vi.fn(),
     escalateVoiceCall: vi.fn(),
     findVoiceBookings: vi.fn(),
+    requestVoiceBookingVerification: vi.fn(),
+    verifyVoiceBooking: vi.fn(),
   };
 });
 
@@ -42,6 +49,8 @@ const mockedCheckVoiceBooking = vi.mocked(checkVoiceBooking);
 const mockedCreateVoiceBooking = vi.mocked(createVoiceBooking);
 const mockedEscalateVoiceCall = vi.mocked(escalateVoiceCall);
 const mockedFindVoiceBookings = vi.mocked(findVoiceBookings);
+const mockedRequestVoiceBookingVerification = vi.mocked(requestVoiceBookingVerification);
+const mockedVerifyVoiceBooking = vi.mocked(verifyVoiceBooking);
 
 afterEach(() => {
   vi.unstubAllEnvs();
@@ -67,19 +76,12 @@ function bookingResponse(status: "confirmed" | "cancelled" = "confirmed") {
       timeZone: "Europe/London",
     },
     booking: {
-      id: "booking_123",
       startsAt: "2026-06-08T18:30:00.000Z",
       businessDate: "2026-06-08",
       partySize: 4,
       status,
       approvalReasons: [],
       notes: null,
-      createdAt: "2026-06-08T12:00:00.000Z",
-      customer: {
-        id: "customer_123",
-        name: "Adeel",
-        phoneNumber: "+447700900000",
-      },
     },
   };
 }
@@ -145,13 +147,7 @@ describe("voice API routes", () => {
         name: "Purple Olive Liverpool",
         timeZone: "Europe/London",
       },
-      customer: {
-        id: "customer_123",
-        name: "Adeel",
-        phoneNumber: "+447700900000",
-      },
       booking: {
-        id: "booking_123",
         startsAt: "2026-06-08T18:30:00.000Z",
         businessDate: "2026-06-08",
         partySize: 4,
@@ -160,7 +156,6 @@ describe("voice API routes", () => {
         approvalReasons: [],
         tableDurationMinutes: 90,
         notes: null,
-        createdAt: "2026-06-08T12:00:00.000Z",
       },
     });
     const payload = {
@@ -176,7 +171,7 @@ describe("voice API routes", () => {
     expect(response.status).toBe(201);
     await expect(response.json()).resolves.toMatchObject({
       booking: {
-        id: "booking_123",
+        status: "confirmed",
       },
     });
   });
@@ -222,13 +217,14 @@ describe("voice API routes", () => {
         timeZone: "Europe/London",
       },
       lookup: {
-        phoneNumber: "+447700900000",
+        maskedPhoneNumber: "ending 0000",
         businessDate: null,
         matchCount: 1,
       },
       bookings: [
         {
           ...bookingResponse().booking,
+          bookingId: "booking_123",
           status: "confirmed",
         },
       ],
@@ -248,11 +244,68 @@ describe("voice API routes", () => {
     });
   });
 
+  it("requests booking verification through the voice route", async () => {
+    vi.stubEnv("VOICE_API_SECRET", "voice-secret");
+    mockedRequestVoiceBookingVerification.mockResolvedValueOnce({
+      verification: {
+        challengeId: "challenge_123",
+        purpose: "amend",
+        delivery: "sms",
+        maskedPhoneNumber: "ending 0000",
+        expiresInSeconds: 300,
+      },
+    });
+    const payload = {
+      bookingId: "booking_123",
+      purpose: "amend",
+    };
+
+    const response = await requestBookingVerification(
+      voiceRequest("/api/voice/request-booking-verification", payload),
+    );
+
+    expect(mockedRequestVoiceBookingVerification).toHaveBeenCalledWith(payload);
+    expect(response.status).toBe(200);
+    await expect(response.json()).resolves.toMatchObject({
+      verification: {
+        challengeId: "challenge_123",
+        maskedPhoneNumber: "ending 0000",
+      },
+    });
+  });
+
+  it("verifies booking codes through the voice route", async () => {
+    vi.stubEnv("VOICE_API_SECRET", "voice-secret");
+    mockedVerifyVoiceBooking.mockResolvedValueOnce({
+      verification: {
+        bookingId: "booking_123",
+        purpose: "cancel",
+        verificationToken: "verification-token-1234567890",
+        expiresInSeconds: 600,
+      },
+    });
+    const payload = {
+      challengeId: "challenge_123",
+      code: "123456",
+    };
+
+    const response = await verifyBooking(voiceRequest("/api/voice/verify-booking", payload));
+
+    expect(mockedVerifyVoiceBooking).toHaveBeenCalledWith(payload);
+    expect(response.status).toBe(200);
+    await expect(response.json()).resolves.toMatchObject({
+      verification: {
+        purpose: "cancel",
+      },
+    });
+  });
+
   it("amends bookings through the voice route", async () => {
     vi.stubEnv("VOICE_API_SECRET", "voice-secret");
     mockedAmendVoiceBooking.mockResolvedValueOnce(bookingResponse());
     const payload = {
       bookingId: "booking_123",
+      verificationToken: "verification-token-1234567890",
       startsAt: "2026-06-08T18:30:00.000Z",
       partySize: 4,
       notes: "Window table",
@@ -260,16 +313,18 @@ describe("voice API routes", () => {
 
     const response = await amendBooking(voiceRequest("/api/voice/amend-booking", payload));
 
-    expect(mockedAmendVoiceBooking).toHaveBeenCalledWith("booking_123", {
-      startsAt: "2026-06-08T18:30:00.000Z",
-      partySize: 4,
-      notes: "Window table",
-    });
+    expect(mockedAmendVoiceBooking).toHaveBeenCalledWith(
+      "booking_123",
+      "verification-token-1234567890",
+      {
+        startsAt: "2026-06-08T18:30:00.000Z",
+        partySize: 4,
+        notes: "Window table",
+      },
+    );
     expect(response.status).toBe(200);
     await expect(response.json()).resolves.toMatchObject({
-      booking: {
-        id: "booking_123",
-      },
+      booking: { status: "confirmed" },
     });
   });
 
@@ -280,10 +335,14 @@ describe("voice API routes", () => {
     const response = await cancelBooking(
       voiceRequest("/api/voice/cancel-booking", {
         bookingId: "booking_123",
+        verificationToken: "verification-token-1234567890",
       }),
     );
 
-    expect(mockedCancelVoiceBooking).toHaveBeenCalledWith("booking_123");
+    expect(mockedCancelVoiceBooking).toHaveBeenCalledWith(
+      "booking_123",
+      "verification-token-1234567890",
+    );
     expect(response.status).toBe(200);
     await expect(response.json()).resolves.toMatchObject({
       booking: {
@@ -351,6 +410,7 @@ describe("voice API routes", () => {
     const response = await amendBooking(
       voiceRequest("/api/voice/amend-booking", {
         bookingId: "missing",
+        verificationToken: "verification-token-1234567890",
         startsAt: "2026-06-08T18:30:00.000Z",
         partySize: 4,
       }),
@@ -371,6 +431,7 @@ describe("voice API routes", () => {
     const response = await amendBooking(
       voiceRequest("/api/voice/amend-booking", {
         bookingId: "booking_123",
+        verificationToken: "verification-token-1234567890",
         startsAt: "2026-06-08T12:00:00.000Z",
         partySize: 4,
       }),
@@ -391,6 +452,7 @@ describe("voice API routes", () => {
     const response = await amendBooking(
       voiceRequest("/api/voice/amend-booking", {
         bookingId: "booking_123",
+        verificationToken: "verification-token-1234567890",
         startsAt: "2026-06-08T18:30:00.000Z",
         partySize: 4,
       }),
@@ -432,6 +494,7 @@ describe("voice API routes", () => {
     const response = await cancelBooking(
       voiceRequest("/api/voice/cancel-booking", {
         bookingId: "booking_123",
+        verificationToken: "verification-token-1234567890",
       }),
     );
 
@@ -450,12 +513,35 @@ describe("voice API routes", () => {
     const response = await cancelBooking(
       voiceRequest("/api/voice/cancel-booking", {
         bookingId: "missing",
+        verificationToken: "verification-token-1234567890",
       }),
     );
 
     expect(response.status).toBe(404);
     await expect(response.json()).resolves.toMatchObject({
       error: "booking_not_found",
+    });
+  });
+
+  it("requires a valid verification token for booking mutations", async () => {
+    vi.stubEnv("VOICE_API_SECRET", "voice-secret");
+    mockedCancelVoiceBooking.mockRejectedValueOnce(
+      new BookingVerificationError(
+        "booking_verification_required",
+        "A valid booking verification is required",
+      ),
+    );
+
+    const response = await cancelBooking(
+      voiceRequest("/api/voice/cancel-booking", {
+        bookingId: "booking_123",
+        verificationToken: "verification-token-1234567890",
+      }),
+    );
+
+    expect(response.status).toBe(403);
+    await expect(response.json()).resolves.toMatchObject({
+      error: "booking_verification_required",
     });
   });
 

@@ -12,17 +12,17 @@ Set these in Vercel Production:
 
 ```env
 TWILIO_AUTH_TOKEN=
+TWILIO_ACCOUNT_SID=
+TWILIO_FROM_NUMBER=
+TWILIO_SMS_ENABLED=true
 TWILIO_WEBHOOK_BASE_URL=https://purple-olive-ai-receptionist.vercel.app
 VOICE_API_SECRET=
+BOOKING_VERIFICATION_SECRET=
 MONITORING_API_SECRET=
 OWNER_PHONE_NUMBER=
 ```
 
-Keep this disabled until SMS has been deliberately tested:
-
-```env
-TWILIO_SMS_ENABLED=false
-```
+Use a controlled test number before enabling SMS in production. Amendments and cancellations must escalate while Twilio SMS or booking verification is unavailable.
 
 Redeploy after changing Vercel environment variables.
 
@@ -39,7 +39,7 @@ npm run live-routing:check
 
 This must pass before live routing. It verifies:
 
-- production health is ok
+- production health is ok and booking verification is configured
 - monitoring has no critical alerts
 - voice tools reject missing auth
 - voice context accepts configured auth
@@ -93,8 +93,8 @@ Run at least these calls from a known mobile:
 1. Ask for opening hours and parking.
 2. Book a table for 2 during normal opening hours.
 3. Book a table for 9 and confirm it becomes pending approval.
-4. Ask to amend the small booking.
-5. Ask to cancel the booking.
+4. Ask to amend the small booking, confirm an SMS code arrives, provide the code, and verify the change succeeds without the agent speaking internal IDs or tokens.
+5. Ask to cancel the booking and confirm a fresh cancellation-scoped code is required; the amendment token must not be reusable.
 6. Make a complaint and confirm escalation behaviour.
 7. Say something unclear and confirm escalation behaviour.
 
@@ -111,7 +111,7 @@ After each test, check:
 - Start with quiet hours before peak Friday/Saturday service.
 - Keep the owner's phone available for escalation.
 - Do not enable delivery claims; the prompt and FAQs must keep saying collection only.
-- Keep `TWILIO_SMS_ENABLED=false` until a controlled SMS test passes.
+- Keep `TWILIO_SMS_ENABLED=false` until a controlled SMS test passes, then enable it before accepting voice amendments or cancellations.
 - If call quality or booking accuracy is poor, remove the number from ElevenLabs routing and return to manual forwarding.
 
 ## Rollback

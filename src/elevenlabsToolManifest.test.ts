@@ -11,6 +11,8 @@ describe("ElevenLabs tool manifest", () => {
       "check_booking",
       "create_booking",
       "find_bookings",
+      "request_booking_verification",
+      "verify_booking",
       "amend_booking",
       "cancel_booking",
       "escalate_call",
@@ -42,13 +44,22 @@ describe("ElevenLabs tool manifest", () => {
     expect(toolByName("find_bookings").api_schema.request_body_schema.required).toEqual([
       "phoneNumber",
     ]);
+    expect(
+      toolByName("request_booking_verification").api_schema.request_body_schema.required,
+    ).toEqual(["bookingId", "purpose"]);
+    expect(toolByName("verify_booking").api_schema.request_body_schema.required).toEqual([
+      "challengeId",
+      "code",
+    ]);
     expect(toolByName("amend_booking").api_schema.request_body_schema.required).toEqual([
       "bookingId",
+      "verificationToken",
       "startsAt",
       "partySize",
     ]);
     expect(toolByName("cancel_booking").api_schema.request_body_schema.required).toEqual([
       "bookingId",
+      "verificationToken",
     ]);
     expect(toolByName("escalate_call").api_schema.request_body_schema.required).toEqual([
       "reason",

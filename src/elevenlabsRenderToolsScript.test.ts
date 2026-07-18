@@ -16,7 +16,7 @@ describe("render-elevenlabs-tools script", () => {
     });
     const manifest = JSON.parse(output);
 
-    expect(manifest.tools).toHaveLength(7);
+    expect(manifest.tools).toHaveLength(9);
     expect(manifest.tools[0].tool_config.api_schema.url).toBe(
       "https://purple-olive-ai-receptionist.vercel.app/api/voice/context",
     );
@@ -42,8 +42,8 @@ describe("render-elevenlabs-tools script", () => {
       encoding: "utf8",
     });
 
-    expect(stdout).toContain(`Rendered 7 ElevenLabs tools to ${outputPath}`);
-    expect(JSON.parse(readFileSync(outputPath, "utf8")).tools).toHaveLength(7);
+    expect(stdout).toContain(`Rendered 9 ElevenLabs tools to ${outputPath}`);
+    expect(JSON.parse(readFileSync(outputPath, "utf8")).tools).toHaveLength(9);
   });
 
   it("rejects non-HTTPS base URLs", () => {

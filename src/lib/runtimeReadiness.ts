@@ -14,6 +14,7 @@ export type RuntimeReadiness = {
     adminAuth: RuntimeReadinessCheck;
     twilio: RuntimeReadinessCheck;
     twilioWebhooks: RuntimeReadinessCheck;
+    bookingVerification: RuntimeReadinessCheck;
     voiceTools: RuntimeReadinessCheck;
     monitoring: RuntimeReadinessCheck;
     elevenLabs: RuntimeReadinessCheck;
@@ -41,6 +42,16 @@ export function getRuntimeReadiness(env: RuntimeReadinessEnv = process.env): Run
     },
     twilioWebhooks: {
       configured: Boolean(env.TWILIO_AUTH_TOKEN),
+      required: false,
+    },
+    bookingVerification: {
+      configured: Boolean(
+        env.BOOKING_VERIFICATION_SECRET &&
+        env.TWILIO_SMS_ENABLED === "true" &&
+        env.TWILIO_ACCOUNT_SID &&
+        env.TWILIO_AUTH_TOKEN &&
+        env.TWILIO_FROM_NUMBER,
+      ),
       required: false,
     },
     voiceTools: {
