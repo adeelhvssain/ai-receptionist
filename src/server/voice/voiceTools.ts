@@ -6,6 +6,11 @@ import { getBusinessProfileFromEnv } from "@/server/businessProfile";
 import { createBookingPayload } from "@/server/bookings/createBooking";
 import { amendBooking } from "@/server/bookings/amendBooking";
 import { cancelBooking } from "@/server/bookings/cancelBooking";
+import {
+  consumeBookingVerification,
+  requestBookingVerification,
+  verifyBookingVerification,
+} from "@/server/voice/bookingVerification";
 import { getOwnerPhoneNumberFromEnv } from "@/server/voice/voiceRuntime";
 import {
   prismaVoiceBookingLookupRepository,
@@ -29,18 +34,13 @@ const escalateVoiceCallPayloadSchema = z.object({
 });
 
 export type VoiceBookingSummary = {
-  id: string;
+  bookingId: string;
   startsAt: string;
   businessDate: string;
   partySize: number;
   status: string;
   approvalReasons: string[];
   notes: string | null;
-  customer: {
-    id: string;
-    name: string;
-    phoneNumber: string;
-  };
 };
 
 export function getVoiceBusinessContext(
@@ -69,15 +69,55 @@ export function checkVoiceBooking(payload: unknown) {
 }
 
 export async function createVoiceBooking(payload: unknown) {
-  return createBookingPayload(payload);
+  const response = await createBookingPayload(payload);
+
+  return {
+    business: response.business,
+    booking: {
+      startsAt: response.booking.startsAt,
+      businessDate: response.booking.businessDate,
+      partySize: response.booking.partySize,
+      status: response.booking.status,
+      decision: response.booking.decision,
+      approvalReasons: response.booking.approvalReasons,
+      tableDurationMinutes: response.booking.tableDurationMinutes,
+      notes: response.booking.notes,
+    },
+  };
 }
 
-export async function amendVoiceBooking(bookingId: string, payload: unknown) {
-  return amendBooking(bookingId, payload);
+export async function requestVoiceBookingVerification(payload: unknown) {
+  return requestBookingVerification(payload);
 }
 
-export async function cancelVoiceBooking(bookingId: string) {
-  return cancelBooking(bookingId);
+export async function verifyVoiceBooking(payload: unknown) {
+  return verifyBookingVerification(payload);
+}
+
+export async function amendVoiceBooking(
+  bookingId: string,
+  verificationToken: string,
+  payload: unknown,
+) {
+  await consumeBookingVerification({
+    bookingId,
+    purpose: "amend",
+    verificationToken,
+  });
+  const response = await amendBooking(bookingId, payload);
+
+  return toVoiceBookingMutationResponse(response);
+}
+
+export async function cancelVoiceBooking(bookingId: string, verificationToken: string) {
+  await consumeBookingVerification({
+    bookingId,
+    purpose: "cancel",
+    verificationToken,
+  });
+  const response = await cancelBooking(bookingId);
+
+  return toVoiceBookingMutationResponse(response);
 }
 
 export async function findVoiceBookings(
@@ -102,7 +142,7 @@ export async function findVoiceBookings(
       timeZone: businessProfile.bookingPolicy.timeZone,
     },
     lookup: {
-      phoneNumber: parsedPayload.phoneNumber,
+      maskedPhoneNumber: maskPhoneNumber(parsedPayload.phoneNumber),
       businessDate: parsedPayload.businessDate ?? null,
       matchCount: bookings.length,
     },
@@ -128,13 +168,45 @@ export function escalateVoiceCall(payload: unknown) {
 
 function toVoiceBookingSummary(booking: VoiceBookingLookup): VoiceBookingSummary {
   return {
-    id: booking.id,
+    bookingId: booking.id,
     startsAt: booking.startsAt.toISOString(),
     businessDate: booking.businessDate,
     partySize: booking.partySize,
     status: booking.status,
     approvalReasons: booking.approvalReasons,
     notes: booking.notes,
-    customer: booking.customer,
+  };
+}
+
+function maskPhoneNumber(phoneNumber: string): string {
+  const visibleDigits = phoneNumber.replace(/\D/g, "").slice(-4);
+  return visibleDigits ? `ending ${visibleDigits}` : "the supplied phone number";
+}
+
+function toVoiceBookingMutationResponse(response: {
+  business: {
+    id: string;
+    name: string;
+    timeZone: string;
+  };
+  booking: {
+    startsAt: string;
+    businessDate: string;
+    partySize: number;
+    status: string;
+    approvalReasons: string[];
+    notes: string | null;
+  };
+}) {
+  return {
+    business: response.business,
+    booking: {
+      startsAt: response.booking.startsAt,
+      businessDate: response.booking.businessDate,
+      partySize: response.booking.partySize,
+      status: response.booking.status,
+      approvalReasons: response.booking.approvalReasons,
+      notes: response.booking.notes,
+    },
   };
 }
