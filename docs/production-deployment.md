@@ -48,6 +48,7 @@ These are intentionally optional until the SMS and voice branches are built:
 BUSINESS_PHONE_NUMBER=
 TWILIO_ACCOUNT_SID=
 TWILIO_AUTH_TOKEN=
+TWILIO_VOICE_NUMBER=
 TWILIO_FROM_NUMBER=
 TWILIO_SMS_ENABLED=false
 TWILIO_WEBHOOK_BASE_URL=
@@ -61,7 +62,7 @@ MONITORING_PENDING_APPROVAL_ALERT_THRESHOLD=5
 MONITORING_QUEUED_SMS_MAX_AGE_MINUTES=15
 MONITORING_FAILED_SMS_ALERT_THRESHOLD=1
 MONITORING_FAILED_CALL_ALERT_THRESHOLD=1
-ELEVENLABS_API_KEY=
+ELEVENLABS_AGENT_ID=
 RATE_LIMIT_ENABLED=true
 RATE_LIMIT_PUBLIC_BOOKINGS_LIMIT=20
 RATE_LIMIT_PUBLIC_BOOKINGS_WINDOW_SECONDS=60
@@ -84,6 +85,10 @@ Rate limits default to a safe MVP baseline. Leave `RATE_LIMIT_ENABLED=true` unle
 Use `docs/elevenlabs/tool-manifest.json` and `docs/elevenlabs/agent-system-prompt.md` when configuring the ElevenLabs agent.
 
 Use `npm --silent run elevenlabs:render-tools` with `APP_BASE_URL` to render production-ready ElevenLabs webhook tool URLs before copying them into the ElevenLabs dashboard.
+
+Use `npm run elevenlabs:phone:check` to verify the remote Twilio number assignment. Use `npm run elevenlabs:phone:configure` only when intentionally importing or assigning the test number.
+
+Keep `ELEVENLABS_API_KEY`, `ELEVENLABS_ENVIRONMENT`, and `ELEVENLABS_PHONE_LABEL` in the local operator environment or CI secret store used for phone provisioning. The deployed app does not need the ElevenLabs management API key.
 
 Use `docs/twilio-phone-routing.md` when configuring Twilio call status callbacks.
 
@@ -132,7 +137,7 @@ After deployment:
 - Set `TWILIO_SMS_ENABLED=true` only for a controlled SMS smoke test to a known test number.
 - Confirm `/api/voice/context` rejects missing bearer tokens and accepts the configured `VOICE_API_SECRET`.
 - Confirm Twilio call status callbacks reach `/api/twilio/status-callback` and create `CallLog` records before routing the real restaurant number.
-- Run `DEPLOYMENT_URL="https://..." VOICE_API_SECRET="..." MONITORING_API_SECRET="..." npm run live-routing:check` before connecting a live test number.
+- Run `DEPLOYMENT_URL="https://..." VOICE_API_SECRET="..." MONITORING_API_SECRET="..." ELEVENLABS_API_KEY="..." ELEVENLABS_AGENT_ID="..." TWILIO_VOICE_NUMBER="+44..." npm run live-routing:check` before connecting a live test number.
 - Confirm no real calls are triggered until ElevenLabs is intentionally enabled.
 
 ## Operational Notes

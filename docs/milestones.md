@@ -45,8 +45,10 @@
 ## Phase 5: Twilio Phone Routing
 
 - Purchase, port, or forward the restaurant number into Twilio.
-- Connect Twilio number to ElevenLabs.
-- Configure handoff to owner.
+- Add idempotent Twilio number import and ElevenLabs agent-assignment checks.
+- Connect a purchased Twilio number to ElevenLabs using the native integration.
+- Use confirmed caller ID as convenience data without replacing SMS verification.
+- Configure the ElevenLabs human-transfer system tool for owner handoff.
 - Add call status callbacks and logs.
 - Verify Twilio webhook signatures.
 - Add admin call log view.

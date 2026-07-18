@@ -53,10 +53,13 @@ Keep these disabled or blank for the first deploy unless intentionally testing:
 TWILIO_SMS_ENABLED=false
 TWILIO_ACCOUNT_SID=
 TWILIO_AUTH_TOKEN=
+TWILIO_VOICE_NUMBER=
 TWILIO_FROM_NUMBER=
 TWILIO_WEBHOOK_BASE_URL=
-ELEVENLABS_API_KEY=
+ELEVENLABS_AGENT_ID=
 ```
+
+Do not add `ELEVENLABS_API_KEY` to Vercel; keep it in the local or CI environment used to run the phone provisioning commands.
 
 ## 3. Deploy Database Migrations
 

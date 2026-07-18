@@ -177,4 +177,36 @@ describe("getRuntimeReadiness", () => {
       },
     });
   });
+
+  it("only marks ElevenLabs configured when agent ID and voice number are present", () => {
+    const baseEnvironment = {
+      DATABASE_URL: "postgresql://example",
+      ADMIN_USERNAME: "admin",
+      ADMIN_PASSWORD: "password",
+      ADMIN_AUTH_SECRET: "secret",
+      ELEVENLABS_AGENT_ID: "agent_123",
+    };
+
+    expect(getRuntimeReadiness(baseEnvironment)).toMatchObject({
+      checks: {
+        elevenLabs: {
+          configured: false,
+          required: false,
+        },
+      },
+    });
+    expect(
+      getRuntimeReadiness({
+        ...baseEnvironment,
+        TWILIO_VOICE_NUMBER: "+447700900000",
+      }),
+    ).toMatchObject({
+      checks: {
+        elevenLabs: {
+          configured: true,
+          required: false,
+        },
+      },
+    });
+  });
 });
