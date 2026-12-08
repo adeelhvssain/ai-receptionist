@@ -1,6 +1,6 @@
-# Purple Olive AI Receptionist
+# AI Receptionist
 
-AI phone receptionist for Purple Olive Liverpool, designed to answer common restaurant calls, create table bookings, send SMS confirmations, and hand off sensitive or ambiguous calls to the owner.
+AI phone receptionist for an Indian restaurant, designed to answer common restaurant calls, create table bookings, send SMS confirmations, and hand off sensitive or ambiguous calls to the owner.
 
 ## Goal
 
